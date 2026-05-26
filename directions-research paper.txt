@@ -1,0 +1,26 @@
+>TITLE
+>INTRODUCTION ( 2 slides+images in slide)
+>applications of <Paper_Title>
+>Challenges
+>Datasets3
+>Literature Review
+	author<year>[No.] | title  | Publication |Techniques Used |  Dataset | Key Findings |Challenge
+>Gaps
+5-6 gaps ( which 1-2 u cover)
+>Close reference 
+base paper based on chosen gaps
+>problem statement
+>objective
+>work done till now(ghantt chart)
+>references
+
+
+---------------------------
+mention all datasets in review paper
+
+ Epochs 
+
+
+> make table on TuSimple CuLane dataset 
+recent papers, which as done in this dataset
+and their Result/Performance Matrix

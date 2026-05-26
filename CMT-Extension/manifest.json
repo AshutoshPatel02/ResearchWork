@@ -1,0 +1,18 @@
+{
+  "manifest_version": 3,
+  "name": "CMT Conference Filter",
+  "version": "1.0",
+  "description": "Filter and export CMT conferences by date, location, area",
+  "permissions": ["activeTab", "scripting"],
+  "host_permissions": ["https://cmt3.research.microsoft.com/*"],
+  "content_scripts": [
+    {
+      "matches": ["https://cmt3.research.microsoft.com/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_popup": "popup.html"
+  }
+}

@@ -1,0 +1,14 @@
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {6.1}{\ignorespaces MobileNetV3-CBAM-UNet Architecture. Blue: MobileNetV3-Small encoder stages (E1--E4). Purple: Asymmetric UNet decoder stages (D1--D4). Dark blue: CBAM attention gates. Orange arcs: skip connections. Green: binary lane mask output.}}{13}{figure.caption.6}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {7.1}{\ignorespaces Ablation study results showing progressive gains from each component.}}{20}{figure.caption.11}%
+\contentsline {figure}{\numberline {7.2}{\ignorespaces Training loss curve of MobileNetV3-CBAM-UNet on TuSimple over 20 epochs. Loss drops from 0.2504 (epoch 1) to 0.1061 (epoch 20).}}{21}{figure.caption.12}%
+\contentsline {figure}{\numberline {7.3}{\ignorespaces Qualitative lane detection results on TuSimple test images.}}{23}{figure.caption.15}%
+\contentsline {figure}{\numberline {7.4}{\ignorespaces CBAM spatial attention maps extracted at three decoder scales (Dec-4, Dec-2, Dec-1).}}{24}{figure.caption.16}%
+\contentsline {figure}{\numberline {7.5}{\ignorespaces Failure case analysis on TuSimple test images.}}{25}{figure.caption.17}%
+\addvspace {10\p@ }

@@ -1,0 +1,282 @@
+CERTIFICATE
+		
+
+I hereby certify that the work, which is being presented in the dissertation, entitled “_____________________________” by “________________” in partial fulfillment of requirements for the award of degree of M.Tech. (Computer Science and Engineering) submitted to the Department of Computer Science and Engineering of Dr. B R Ambedkar National Institute of Technology, Jalandhar, is an authentic record of my own work carried out during a period from August, 2019 to July, 2020 under the supervision of ___________________, Associate Professor. The matter presented in this dissertation has not been submitted by me in any other University/Institute for the award of any degree.
+	
+Your Name
+Roll No. ____________
+
+This is to certify that the above statement made by the candidate is correct and true to the best of my knowledge. 
+
+
+_______________ (Supervisor)
+Assistant Professor
+Department of Computer Science & Engineering
+Dr. B. R. Ambedkar NIT, Jalandhar
+
+
+The M.Tech (Dissertation) Viva-Voce examination of __________, Roll No. _________, has been held on ____________ and accepted.
+
+
+
+
+
+      (Signature)                                (Signature)                                          (Signature)        
+External Examiner                     Supervisor(s)                                Head of Department
+
+
+
+
+
+ACKNOWLEDGEMENT
+
+Foremost, I would like to express my gratitude to my supervisor _____________, Assistant Professor, Department of Computer Science and Engineering, DR B R Ambedkar National Institute of Technology, Jalandhar for the useful comments, remarks and engagement through the learning process of this master thesis.  I cannot thank him enough for his tremendous support and help. He motivated and encouraged me throughout this work. Without his encouragement and guidance this project would not have materialized. I consider myself extremely fortunate to have a chance to work under his supervision. In spite of his busy schedule, he was always approachable and took his time off to guide me and gave appropriate advice.
+I also wish to thank whole heartily all the faculty members of the Department of Computer Science and Engineering for the invaluable knowledge they have imparted on me and for teaching the principles in most exciting and enjoyable way. I also extend my thanks to the technical and administrative staff of the department for maintaining an excellent working facility.
+I would like to thank my family for their continuous support and blessings throughout the entire process, both by keeping me harmonious and helping me putting me pieces together. I also like to thank all my batch mates for the useful discussions, constant support and encouragement during whole period of the work.
+Last but not the least, I would like to thank almighty GOD for giving me enough strength and lifting me uphill this phase of life.
+
+
+
+	 Student’s Name 
+
+
+
+
+
+ABSTRACT
+
+Software quality measurement has become a major focus in the field of software engineering and object oriented software engineering is also no exception. Software metrics have proved out to be good indicators of the product’s quality as they provide a quantification base to the software systems. The subjective nature of external quality attributes make it difficult to measure software quality in early phases. However, this limitation is mitigated by use of internal quality attributes which can measure software quality in early phases and also act as good indicators of external quality attributes. Coupling is one of the internal attributes which is considered important due to its profound repercussions for external software quality attributes. 
+In the past decade, a vast number of object oriented coupling metrics have been proposed and validated. But most of them are static in nature and do not take into account the runtime behavior of object oriented software systems. A lesser emphasis has been placed on designing dynamic metrics. Of those proposed so far, only few have been validated using real world applications inhibiting their use in the software industry.
+As this work is based on dynamic behavior study, so DCBO (Dynamic Coupling Between Objects) which is known to be run time version of CBO (Coupling Between Objects), is selected. DCBO is a dynamic coupling metric which can be used to measure coupling between objects at run time. This work focuses on empirically investigating DCBO at class, method and message levels using a set of real world applications. A scenario based approach in combination with appropriate statistical techniques has been used in an attempt to capture the correlation between static and dynamic coupling metrics and, in turn, the structural and behavioral aspects of object oriented software systems.
+
+Keywords: Named Data Networking (NDN), Pending Interest Table (PIT), Stable Bloom Filter (SBF)
+
+
+
+
+
+
+
+
+LIST OF PUBLICATIONS 
+
+
+1.Saurabh Sharma and Padam Singh, “Dynamic Behavioral Analysis of Object Oriented Software Systems”, Empirical Software Engineering Journal, Springer (Communicated).
+
+2.Rani Geetika and Padam Singh, “Dynamic Coupling Metric for Object Oriented Software Systems - A survey”, Journal of System and Software, Elsevier (Communicated).
+
+
+
+TABLE OF CONTENTS
+
+LIST OF FIGURES
+
+
+
+
+LIST OF TABLES
+
+
+
+
+
+
+
+
+
+
+
+
+
+LIST OF ABBREVIATIONS
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Chapter 1
+Introduction
+
+1.1 Introduction
+As the Internet originated around thirty years ago, it provided the capability for point-to-point communication among the hosts to allow the users to access the data from servers. In 1970’s, TCP/IP stack was developed which served as a suite of protocols that enabled communication between computers using diverse hardware and software platforms. The significant growth in e-commerce, smart phone applications and social networking has contributed towards significant changes in the usage pattern of the Internet.
+	Named Data Networking (NDN) (Author 1, 2023) is a concept based on the protocol of Information Centric Networking (ICN). It has emanated as a favorable option for the shift in the Internet usage towards data-centric communication. The most important feature of NDN is that it makes use of names to fetch desired content from various providers. Naming is implemented to aid the process of content search or retrieval. The names used are unique referred to as content name (CN) and have a hierarchical structure such as /computer/news/lec-1. NDN model is based on the usage of packets referred to as Interest packet (I_pkt) and Data packet (D_pkt) which comprise of a unique content name. The various fields of these packets are depicted in Figure 1.1. of provider nodes, and (6) Security, privacy and trust – maintaining the privacy and access control of content as communication is independent of host addresses.	
+                                             
+
+
+
+
+
+
+	
+            
+
+
+
+As the amount of data generated is increasing significantly due to the emergence of various Big Data applications and Internet of Things (IoT), one cannot determine how much memory is required for storing the data beforehand. This has led to a paradigm shift in storage and retrieval patterns from traditional data structures to the new thinking leading to the growth of Probabilistic Data Structures (PDS). They are better than Deterministic Data Structures in the context of simplicity and reduction in space and time tradeoffs. An important PDS namely Bloom filter (BF) was initially given by Burton Bloom (Author 1, 2023). It enabled precise representation of the set using independent hash functions with the possibility of some errors. It is mainly used for checking membership of an element in large datasets.
+
+
+
+Interest					    Data
+
+
+
+1.2 Named Data Networking
+Figure 1.3 depicts the fundamental difference between NDN and IP architectures.
+
+
+
+The communication in NDN begins with the help of an I_pkt which is produced by the consumer. The content name used in the packet is globally unique, human readable and has a hierarchical structure. An example of content name can be /com/google/data/ where com, google and data are referred to as name components. The I_pkt is further forwarded to the network till a node is found having the requested content by matching the content name. Then the D_pkt is generated for the corresponding I_pkt which traverses the path in reverse to reach the consumer. The D_pkt will be cached in CS to satisfy the future requests. The forwarding process carried out at NDN node is shown in Figure 1.4.
+
+Each NDN router manages three important data structures as follows:
+Content Store (CS) – This data structure in NDN serves as a temporary cache for the Data packets that have been received for the satisfied Interests. Because of the finite cache size, these data packets get replaced by the new content from time to time. As data packet is self-identifying and self-authenticating regardless of where it originates from, the NDN router can store it in CS to fulfill the future interests.
+Pending Interest Table (PIT) – This is the data structure which maintains an entry for every I_pkt that has been sent but is not fulfilled yet. It keeps a track of Interest’s content name, incoming interface(s) and outgoing interface(s) [12, 13]. The entry will be maintained till the corresponding D_pkt towards arrives or the expiration of entry lifetime takes place, whichever is earlier. In case, there are multiple Interest packets with the same name, then only the first I_pkt is sent upstream the data producer.
+Forwarding Information Base (FIB) – This data structure in NDN is basically a routing table based on name prefixes which is used to support the forwarding process. If a corresponding matching entry doesn’t exist in the PIT, then the router will look it up in FIB and send it towards data producer(s) and wait for the corresponding D_pkt. Whenever the D_pkt arrives then the matching entry is looked up in PIT and the data is forwarded to all the downstream interfaces which are listed in that entry. Then the entry is deleted from PIT and further the data is cached in the CS. A path reverse of Interest packets is followed by the Data packets. These packets don’t store any sort of host or interface addresses; hence the routing takes place on the basis of content names carried in them.
+
+
+
+
+
+An example of accessing the content in case of NDN architecture is elaborated in Figure 1.5. The numbering of the events represents the order in which they take place. System 1 sends an I_pkt having a unique content name. When it reaches the router, it is firstly checked in the CS which stores the cached data. In case the content doesn’t exist, then it is checked in PIT if it has an entry corresponding to this content name. If the entry doesn’t exist then the I_pkt is forwarded to the network based on the longest prefix matched in FIB and the corresponding content name with incoming interface(s) is inserted in PIT. When the I_pkt reaches the content provider/ producer, the respective D_pkt is generated and is sent back to the router which is further cached in CS. Later, when System 2 sends the I_pkt whose D_pkt already exists in the CS present at the router then the D_pkt is sent to the system directly.
+
+1.3 Bloom Filters
+Bloom Filter is a memory efficient PDS introduced in 1970 (Author 1, 2023). The major advantage includes reducing search time to a constant value. This approach is quite useful in application areas (Author 1, 2023) where the role of speed is more important than space. A BF comprises of a bit array having size ‘m’ which is used to represent a set having ‘n’ number of elements {x1, x2, x3,…,xn} in which all the bits are initialized to zero. For each incoming element, the corresponding ‘k’ bits are set to 1 by using multiple independent hash functions hi(x) where 1≤i ≤ k, which map each element to a random number in the range [1, m]. To query the membership of an element, the corresponding hashed indices are checked. If any of the bits is set to 0, then it is said that the particular element definitely doesn’t belong to the set whereas if all the bits are 1 then it is said that the element might belong to the set. This is the weak point of Bloom filters that they lead to some false positive results. 
+The false positive rate [5] for large value of ‘m’ can be determined by Equation (1):
+                                             (1)
+where k = number of independent hash functions; m = size of Bloom filter; n = total number of elements inserted in Bloom filter 
+The two basic operations of inserting and querying the elements are depicted in Figure 1.6 and Figure 1.7 respectively. Standard Bloom filter doesn’t support the deletion of elements. The optimal number of hash functions which are required to minimize the number of collisions is given by Equation (2):
+                        		      (2)
+FPR depends on size of BF (m), number of hash functions (k) and number of inserted elements (n). As the size of BF increases, FPR decreases and it increases with increase in the number of elements. Acceptable error rate for the application using BF decides the space advantage of BF. For maintaining a fixed FPR with n keys, value of m must be: 
+                                                       (3)
+
+
+
+
+
+
+Some important features of Bloom Filters include: 
+Requires less memory than required by original data set 
+Time complexity for insertion and query is independent of size of the set 
+No false negatives 
+Deletion of keys is not possible in standard BF 
+Bitwise OR and AND operations can be used to implement union and intersection of BF
+Simplicity in design and adaptive in nature
+
+1.4 Variants of Bloom Filters
+There are many variants of Bloom filters each having specific features, advantages and certain application areas. Some of the important variants of BF include:
+
+1.4.1 Counting Bloom Filter (CBF)
+This variant of Bloom filter makes use of a counter instead of a bit array used in a standard BF. The working of CBF is same as that of standard BF with an exception that along with insertion it also supports deletion. The initial idea was presented by Fan et al. [6]. CBF enables insertion operation by incrementing the counters and deletion operation by decrementing the counters. The insertion of elements in CBF is depicted in Figure 1.8. The size of the counter chosen should be large enough to avoid overflow of counters. It is frequently used in web caches, supporting frequency queries etc.
+
+
+
+
+1.4.2 Stable Bloom Filter (SBF)
+The major requirement of streaming applications is to enable data processing in single pass; hence these type of applications can be easily accommodated by Stable Bloom filter (SBF), proposed by Deng and Rafiei [7]. The basic idea behind SBF is to make space for new incoming elements by evicting the stale elements. In streaming applications, main memory should have complete data in a given time window, hence more elements are required to be stored resulting in a bit array having increased number of 1s. In such scenarios, a situation is reached where every unique element is reported as duplicate. Removal of some existing data needs to be done to prevent this situation in SBF. A random deletion operation is applied in SBF to avoid the situation of exceeding maximum capacity. This variant of BF allows a bounded false positive rate and shows acceptable performance with respect to accuracy and time complexity whenever there is a fixed amount of space. SBF is frequently used in detecting duplicates in streaming data.
+
+1.4.3 Scalable Bloom Filter 
+It is essential to have prior information about the size of the bit array to be used in BF. Hence, a variant was introduced [9, 10] which comprises of a series of BFs. This was done to support dynamic increase in the size of the set. Membership query for a particular element requires searching for its presence in every filter. It includes additional parameters of growth rate and error probability tightening ratio. On the contrary, it requires more hash function calculations and is not space-efficient. This variant of BF is suitable for dynamic datasets where space is not a major concern.
+
+
+1.5 Applications of Bloom Filters
+Due to space efficient and probabilistic nature of BFs, they have been gaining much popularity and find application in many computer science domains. Some applications of Bloom Filter are discussed below: 
+1.5.1 General Applications 
+Spell Checkers: In case of Spell Checkers, Bloom filters are useful to query whether a given word belongs to that particular language. A Bloom filter consisting of all the possible words of that language can be used to query the membership of a particular word. This further leads to significant updates that need to be made in the filter.
+Longest Prefix Matching: In case of LPM algorithms, BFs can be utilized for efficiently searching an exact match. This requires creating a hash table to store prefixes of all lengths. BFs can contribute significantly in reducing the number of lookups required to search for a prefix which is not present in the table.
+Refining Web Search Results: BFs also find their application in refining the web search results. They can easily detect the duplicate documents and hence remove them from results given to the user. In case of text document, similarity detection can also be done using BFs. Bitwise AND operation is used for checking similarity between two documents. If the result obtained consists of more number of 1’s, the documents are said to be similar. 
+
+1.6 Thesis Objectives	
+ 
+Under the lights of the above mentioned facts and descriptions, the research objectives of this thesis work are:
+Improvement of the statement level Adaptive test case prioritization approach using more precise values of probabilistic parameters and data sets prepared with mutation faults.
+Optimization of the Adaptive approach of test case prioritization using Genetic Algorithm.
+Comparative analysis of Adaptive and Adaptive Genetic approach on the basis of APFD and APSC measures of effectiveness. 
+
+1.7 Structure of the Thesis
+The rest of the thesis is organized in the following order:
+Chapter 2 – Literature Review: This chapter surveys various categories and challenges of Bloom Filters. It also covers different hashing techniques and data structures used to implement CS, PIT and FIB in Named Data Networking.
+Chapter 3 – Problem Statement: This chapter covers the problem and presents the methodology used to solve it.
+Chapter 4 – Design of Stable Bloom Filter based Pending Interest Table: This chapter gives detailed information about the SBF and how it improves the search time in PIT. 
+Chapter 5 – Implementation and Results: It includes the experiments performed and the results achieved for various comparisons and important parameters of SBF.
+Chapter 6 – Conclusion and Future Scope: It concludes the thesis and provides suggestions for future work. Thesis concludes with references and list of publications.                                    
+                                  
+
+--- TABLE 1 ---
+Certificate …………………………………………………………………………… | i
+Acknowledgement ………………………………………………………………...... | ii
+Abstract …………………………………………………………………………....... | iii
+List of Publications………………………………………………………………….. | iv
+Table of Contents ………………………………………………………………....... | 
+List of Figures ………………………………………………………………………. | vi
+List of Tables……………………………………………………………………….... | viii
+Chapter 1: Introduction …………………………………………………................           Introduction.......................…………..………………………………………...          Named Data Networking………………………………………………………          Bloom Filters………………………………………………………………......          Variants of Bloom Filters …………...…………………………………….......                   1.4.1 Counting Bloom Filter …………………………………………….........                     1.4.2 Stable Bloom Filter……………………………………………………...                      1.4.3 Scalable Bloom Filter…………………………………………………...             Applications of Bloom Filters………………………………............................                    1.5.1 General Applications................................................................................                            1.5.2 Networking Applications.........................................................................                       1.5.3 Applications in Security and Database Management…………………...            1.6 Structure of the Thesis........................................................................................ | 1 1 2 5 7 7 8 8 9 9 9 10 10
+Chapter 2: Literature Review …………………………………………………….            2.1 Background…………………………………………………………………...           2.2 Related Work………………………………………………………………....            2.3 Challenges of Bloom Filters………………………………………………….            2.4 Hashing Techniques…………………………………………………………..           2.5 Categories of Bloom Filter…………………………………………………....           2.6 Role of Bloom Filters in Named Data Networking…………………………...                 2.6.1 Role of Bloom Filters in Content Store (CS)............................................                 2.6.2 Role of Bloom Filters in Pending Interest Table (PIT)……………….....                 2.6.3 Role of Bloom Filters in Forwarding Information Base (FIB)…..……... Chapter 3: Problem Statement……………………………………………………..      3.1 Problem Definition…………………………………………………………….     3.2 Need Analysis……………………………………………………………….....     3.3 Approved Objectives…………………………………………………………..     3.4 Methodology…………………………………………………………………... Chapter 4: Design of Stable Bloom Filter based Pending Interest Table………..     4.1 Working of Stable Bloom Filter…………………………………………….....     4.2 SBF Based PIT………………………………………………………………… Chapter 5: Implementation and Results ………………………………………….     5.1 Experimental Setup………………...………………………………………….       5.2 Memory Consumption…........................………………………………………     5.3 Content Insertion Time………………………………………………………...     5.4 Average Search Time………………………………………………………….      5.5 False Positive Rate…………………………………………………………….      5.6 Analysis of S-PIT……………………………………………………………...     5.7 Snapshots of Working Prototype Model…………………………………….... Chapter 6: Conclusion and Future Scope ………………………………………...     6.1 Conclusion …………………………………………………………………....      6.2 Summary of Contributions…………………………………………………....     6.3 Future Scope…………………………………………………………………..                                                 References………………………………………………………………………….. List of Publications…………………………………………………………………. | 11 11 11 14 15 16 17 17 18 19 23 23 23 24 24 25 25 26 30 30 30 31 32 32 33 37 40 40 40 41 42 47
+
+--- TABLE 2 ---
+Figure 1.1: Interest and Data Packet……………………………………………… | 2
+Figure 1.2: Operational Flows of Interest and Data packet...…………………….. | 2
+Figure 1.3: Comparison between NDN and IP hourglass architecture…………… | 3
+Figure 1.4: Forwarding process at NDN node…………………………………….. | 4
+Figure 1.5: Example of NDN Architecture ………………………....……………. | 5
+Figure 1.6: Inserting an element in Bloom filter…………………………………. | 6
+Figure 1.7: Querying an element in Bloom filter………………..……...……….... | 7
+Figure 1.8: Insertion in Counting Bloom filter……………………....................... | 8
+Figure 2.1: Multiple choices in d-left hashing …………………………………… | 16 | 16 |  | 
+Figure 2.2: Structure of PIT entry………………………………………………… | 18 | 18 | 18
+Figure 2.3: Structure of FIB entry………............................................................... | 19 | 19 | 19
+Figure 2.4: Name lookup process in FIB...…………………….............................. | 20 | 20 | 20
+Figure 4.1: NDN Proposed System Architecture……............................................ | 26 | 26 | 26
+Figure 5.1: Comparative Analysis of NCE, Hash Table and S-PIT based on         Memory Consumption……………………………………………………………. | 31 | 31 | 31
+Figure 5.2: Comparative Analysis of NCE, Hash Table and S-PIT based on Content Insertion Time……………………………………………………………. | 31 | 31 | 31
+Figure 5.3: Comparative Analysis of NCE, Hash Table and S-PIT based on Average Search Time............................................................................................... | 32 | 32 | 32
+ |  |  | 
+ |  |  | 
+ |  |  | 
+ |  |  | 
+ |  |  | 
+ |  |  | 
+ |  |  | 
+ |  |  | 
+ |  |  | 
+
+--- TABLE 3 ---
+Table 2.1: Various PIT approaches with shortcomings…………………………... | 12
+Table 2.2: Bloom Filters Implemented in CS……………………………………... | 18
+Table 2.3: Bloom Filters Implemented in PIT.……………………………………. | 20
+Table 2.4: Bloom Filters Implemented in FIB……...……………………………... Table 2.5: Summary of Literature Survey……………………………………….... | 21 22
+
+--- TABLE 4 ---
+BF | Bloom Filter | WWW | World Wide Web
+BF | Bloom Filter | WWW | World Wide Web
+BF | Bloom Filter | WWW | World Wide Web
+BF | Bloom Filter | WWW | World Wide Web
+
+--- TABLE 5 ---
+Content Name
+Selectors  (Order preference etc.)
+Nonce
+Guiders  (Scope, Interest lifetime)
+
+--- TABLE 6 ---
+Content Name
+Meta Info (Content type etc.)
+Data
+Signature (Signature type, key locator etc.)

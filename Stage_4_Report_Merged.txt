@@ -1,0 +1,885 @@
+
+--- PAGE 1 ---
+Lightweight Semantic Lane Detection via
+CBAM-Augmented MobileNetV3-UNet
+with Combined Focal-Dice Loss
+M.Tech Thesis — Stage 4 Progress Report
+A report
+submitted in fulfillment of the requirements
+for the award of the degree of
+Master of Technology
+submitted by
+Ashutosh Arvind Patel
+(Roll No. 24203007)
+Under the Supervision of
+Dr. Rajneesh Rani
+Associate Professor
+Department of Computer Science and Engineering
+Dr. B R Ambedkar National Institute of Technology
+Jalandhar, Punjab, India-144008
+(April, 2026)
+--- PAGE 2 ---
+ABSTRACT
+Detecting lane markings reliably is one of those problems that looks straightforward on
+paper but turns out to be surprisingly difficult in practice. For autonomous vehicles and ADAS,
+getting this wrong even occasionally can have serious safety consequences. The trouble is
+that all the models which perform well on standard benchmarks — SCNN, LaneNet, and their
+successors — tend to carry 20 to 50 million parameters. That is far too heavy for the embedded
+hardware typically found in production vehicles.
+This thesis presentsMobileNetV3-CBAM-UNet, a lane segmentation model we designed
+specifically to address this gap. The architecture pairs a pretrained MobileNetV3-Small en-
+coder with an asymmetric UNet decoder, and we place Convolutional Block Attention Modules
+(CBAM) after each decoder stage. The idea is simple: use a small, efficient backbone and then
+let attention modules do the heavy lifting of directing the network toward thin lane structures.
+Three challenges guided our design choices. First, lane pixels make up less than 5% of a
+typical road image, so standard cross-entropy tends to produce models that just predict back-
+ground everywhere. We tackle this with aCombined Focal-Dice lossthat penalizes confident
+wrong predictions and directly maximizes overlap. Second, the TuSimple training set is mostly
+clear-weather highway footage; to generalize, we built a five-stageaugmentation pipeline
+covering flips, small rotations, color jitter, Gaussian blur, and gamma correction. Third, for
+safety-critical use, we needed to actually see what the model pays attention to — CBAM gives
+us that through its spatial attention maps.
+On the TuSimple test set (2,782 images), the model reaches98.32% pixel accuracy,80.30%
+F1-score, and67.09% mean IoUusing just3.4 million parameters. It runs at84 FPSon our
+RTX 3050 6 GB laptop GPU and uses only about 15% of available VRAM. Our ablation study
+— four model variants, each adding one component — shows augmentation contributes the
+most (+3.28 mIoU), the combined loss adds another +0.88 mIoU, and CBAM provides inter-
+pretability rather than raw numerical gains on this particular dataset.
+Relative to the VGG-UNet baseline from Stage 2 (29.4M parameters), this represents an
+8.6×reduction in model sizewith comparable pixel accuracy. We have also built the full
+CULane training and evaluation pipeline in preparation for cross-dataset experiments in the
+next stage.
+Keywords:Lane detection, MobileNetV3, UNet, CBAM, semantic segmentation, Focal Loss,
+Dice Loss, autonomous driving, ADAS, lightweight deep learning.
+--- PAGE 3 ---
+Contents
+Contents i
+List of Tables iii
+List of Figures iv
+List of Abbreviations v
+1 Introduction 1
+1.1 Motivation . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 1
+1.2 Scope and Objectives . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 2
+2 Literature Review 3
+2.1 Classical and Early Deep Learning Methods . . . . . . . . . . . . . . . . . . . 3
+2.2 Lightweight and Real-Time Approaches . . . . . . . . . . . . . . . . . . . . . 3
+2.3 Attention Mechanisms for Segmentation . . . . . . . . . . . . . . . . . . . . . 4
+2.4 Loss Functions for Imbalanced Segmentation . . . . . . . . . . . . . . . . . . 4
+2.5 Comparison of Recent Methods . . . . . . . . . . . . . . . . . . . . . . . . . 4
+3 Research Gaps 5
+3.1 Computational Efficiency vs. Accuracy Trade-off . . . . . . . . . . . . . . . . 5
+3.2 Absence of Pretrained Lightweight Encoders . . . . . . . . . . . . . . . . . . 5
+3.3 Class Imbalance Not Addressed Systematically . . . . . . . . . . . . . . . . . 5
+3.4 Interpretability Deficit . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 5
+3.5 Lack of Systematic Ablation Studies for Lightweight Models . . . . . . . . . . 6
+4 Problem Statement 7
+5 Objectives 8
+6 Proposed Methodology 9
+6.1 Architecture: MobileNetV3-CBAM-UNet . . . . . . . . . . . . . . . . . . . . 9
+6.1.1 Encoder: MobileNetV3-Small . . . . . . . . . . . . . . . . . . . . . . 9
+6.1.2 Decoder: Asymmetric UNet . . . . . . . . . . . . . . . . . . . . . . . 10
+6.1.3 CBAM Attention Gates . . . . . . . . . . . . . . . . . . . . . . . . . . 10
+6.2 Loss Function: Combined Focal-Dice . . . . . . . . . . . . . . . . . . . . . . 11
+6.2.1 Focal Loss . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 11
+6.2.2 Dice Loss . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 11
+6.2.3 Combined Loss . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 11
+i
+--- PAGE 4 ---
+6.3 Data Augmentation Pipeline . . . . . . . . . . . . . . . . . . . . . . . . . . . 11
+6.4 Training Configuration . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 12
+7 Work Done 13
+7.1 Transition from Stage 2 to Stage 3 . . . . . . . . . . . . . . . . . . . . . . . . 13
+7.2 Dataset Preparation . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 13
+7.3 Implementation Details . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 14
+7.4 Ablation Study . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 14
+7.4.1 Key Findings from Ablation . . . . . . . . . . . . . . . . . . . . . . . 14
+7.5 Training Dynamics . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 15
+7.6 Comparison with State-of-the-Art . . . . . . . . . . . . . . . . . . . . . . . . 15
+7.6.1 Key Observations . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 16
+7.7 Hardware Efficiency Profile . . . . . . . . . . . . . . . . . . . . . . . . . . . . 16
+7.8 Qualitative Results . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 17
+7.9 CBAM Attention Map Visualisation . . . . . . . . . . . . . . . . . . . . . . . 18
+7.10 Failure Case Analysis . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 19
+7.11 Comparison: Stage 2 vs. Stage 3 . . . . . . . . . . . . . . . . . . . . . . . . . 20
+8 Next Steps and Future Work 21
+8.1 CULane Cross-Dataset Evaluation . . . . . . . . . . . . . . . . . . . . . . . . 21
+8.2 MobileNetV3-Large Scalability Study . . . . . . . . . . . . . . . . . . . . . . 21
+8.3 Multi-Class Lane Instance Segmentation . . . . . . . . . . . . . . . . . . . . . 21
+8.4 Embedded Deployment Optimization . . . . . . . . . . . . . . . . . . . . . . 22
+8.5 Higher Resolution Inference . . . . . . . . . . . . . . . . . . . . . . . . . . . 22
+8.6 Research Goals Summary . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 22
+9 Summary 23
+Bibliography 24
+Publications 26
+ii
+--- PAGE 5 ---
+List of Tables
+2.1 Comparative Analysis of Recent Lane Detection Methods . . . . . . . . . . . . 4
+6.1 MobileNetV3-Small Encoder Stage Summary . . . . . . . . . . . . . . . . . . 10
+6.2 Data Augmentation Pipeline . . . . . . . . . . . . . . . . . . . . . . . . . . . 11
+6.3 MobileNetV3-CBAM-UNet Training Configuration . . . . . . . . . . . . . . . 12
+7.1 Ablation Study on TuSimple Test Set (2,782 images). Best results inbold. . . . 14
+7.2 Comparison with State-of-the-Art Methods on TuSimple.†denotes per-point
+TuSimple accuracy metric.Bold: best among lightweight models. . . . . . . . 16
+7.3 Hardware Efficiency of MobileNetV3-CBAM-UNet on RTX 3050 6 GB . . . . 17
+7.4 Detailed Comparison: VGG-UNet (Stage 2) vs. MobileNetV3-CBAM-UNet
+(Stage 3) . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 20
+8.1 Research Goals and Target Metrics . . . . . . . . . . . . . . . . . . . . . . . . 22
+iii
+--- PAGE 6 ---
+List of Figures
+6.1 MobileNetV3-CBAM-UNet Architecture. Blue: MobileNetV3-Small encoder
+stages (E1–E4). Purple: Asymmetric UNet decoder stages (D1–D4). Dark
+blue: CBAM attention gates. Orange arcs: skip connections. Green: binary
+lane mask output. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 9
+7.1 Training loss curve of MobileNetV3-CBAM-UNet on TuSimple over 20 epochs
+using Combined Focal-Dice loss with Cosine Annealing learning rate schedule.
+Loss decreases from 0.2504 (epoch 1) to 0.1061 (epoch 20) — a 57.6% reduc-
+tion with smooth monotonic convergence. . . . . . . . . . . . . . . . . . . . . 15
+7.2 Qualitative lane detection results on TuSimple test images. Row 1: Input im-
+ages. Row 2: Model predictions (green overlay). Row 3: Ground truth anno-
+tations (orange overlay). The model successfully detects multiple lanes with
+sharp boundaries under varying vehicle densities and viewing distances. . . . . 17
+7.3 CBAM spatial attention maps extracted at three decoder scales (Dec-4, Dec-2,
+Dec-1) for three test images. Brighter (yellow) regions indicate higher attention
+weight. The mid-scale (Dec-2) maps clearly highlight lane marking positions,
+confirming CBAM’s effectiveness in focusing on thin, elongated structures. . . 18
+7.4 Failure case analysis on TuSimple test images (lowest IoU samples). Green =
+model prediction, Orange = ground truth. Typical failure modes include lane
+merging/branching, vehicle occlusion, and low-contrast markings. . . . . . . . 19
+iv
+--- PAGE 7 ---
+List of Abbreviations
+ADASAdvanced Driver Assistance Systems
+CBAMConvolutional Block Attention Module
+CNNConvolutional Neural Network
+CSEComputer Science and Engineering
+FPSFrames Per Second
+GPUGraphics Processing Unit
+IoUIntersection over Union
+LR-ASPPLite Reduced Atrous Spatial Pyramid Pooling
+MLPMulti-Layer Perceptron
+mIoUMean Intersection over Union
+NASNeural Architecture Search
+NITNational Institute of Technology
+ONNXOpen Neural Network Exchange
+ReLURectified Linear Unit
+SCNNSpatial Convolutional Neural Network
+SESqueeze-and-Excitation
+SOTAState of the Art
+VRAMVideo Random Access Memory
+v
+--- PAGE 8 ---
+Chapter 1
+Introduction
+Anyone who has driven on Indian highways at dusk — or in light rain, or behind a truck —
+knows how hard it can be to see lane markings clearly. For a human driver, this is manageable
+most of the time. For a machine trying to keep a car centered in its lane, the problem is consid-
+erably harder. Lane detection sits right at the foundation of any Advanced Driver Assistance
+System (ADAS) or self-driving vehicle stack: without knowing where the lane boundaries are,
+the vehicle cannot plan a safe trajectory.
+In practical terms, lane detection means identifying the painted lines — solid, dashed, or
+sometimes barely visible — that separate traffic lanes on a road. The output is typically a
+pixel-level mask showing where these markings are. Getting this right matters well beyond full
+autonomy; even basic lane-keeping assist and lane-departure warning systems depend on it.
+The difficulty, as we found during the course of this work, lies not in detecting lanes un-
+der controlled conditions but in handling the enormous variation one encounters on real roads.
+Shadows across the pavement, headlight glare from oncoming traffic, worn-out paint, con-
+struction zones — all of these can confuse an algorithm. Traditional approaches based on edge
+detectors and Hough transforms work reasonably well on clean highway footage but fall apart
+quickly in tougher scenarios. Deep learning methods have pushed accuracy much higher, but
+they come with a catch: the models are large, often 20 to 50 million parameters, and they need
+powerful GPUs to run at any reasonable speed.
+1.1 Motivation
+When we started this project, we ran into a very concrete problem. SCNN and LaneNet — the
+two baselines most commonly referenced in lane detection literature — each carry around 20
+million parameters. Running them on our lab machine (an RTX 3050 with 6 GB VRAM) was
+possible but left almost no room for anything else. Smaller models like ENet are fast, but they
+were designed for general segmentation and do not use pretrained ImageNet features, which
+we found to be quite important for convergence when the training set is as small as TuSimple’s
+3,600 images.
+This report documentsStage 3of the M.Tech thesis work. The core contribution isMobileNetV3-
+CBAM-UNet, a lane detection model that we designed from scratch to be small enough for
+consumer hardware while still performing competitively on standard benchmarks.
+1
+--- PAGE 9 ---
+1.2 Scope and Objectives
+The primary objective of this stage is to demonstrate a lightweight deep learning approach for
+lane detection that:
+1. Achieves high pixel-level accuracy and F1-score on the TuSimple benchmark.
+2. Operates at real-time speed (>30 FPS) on consumer-grade GPU hardware.
+3. Uses fewer than 5 million parameters — substantially smaller than SCNN (20M) and
+LaneNet (20M).
+4. Quantifies the contribution of each component through a systematic ablation study.
+5. Produces interpretable predictions through CBAM spatial attention visualization.
+6. Establishes a foundation for future cross-dataset evaluation on CULane.
+2
+--- PAGE 10 ---
+Chapter 2
+Literature Review
+The field of lane detection has gone through several distinct phases over the past decade. What
+follows is not meant to be an exhaustive survey but rather a focused review of the methods,
+design choices, and trade-offs that directly informed our own architecture decisions.
+2.1 Classical and Early Deep Learning Methods
+Before deep learning took over, lane detection was largely a matter of edge detection followed
+by geometric fitting. The standard pipeline — Canny or Sobel edges, then a Hough transform
+to fit straight lines — works well enough on clean, well-marked highways. We actually imple-
+mented this as a sanity check early in the project, and it does produce reasonable results on the
+easier TuSimple images. But the moment you have shadows, worn markings, or even a slight
+curve, the pipeline breaks down.
+The real leap came with deep CNNs. Pan et al. introduced SCNN [1], which passes spatial
+messages along rows and columns of the feature map — a clever way to exploit the elongated
+shape of lane markings. It hit 96.53% on TuSimple. Around the same time, LaneNet [2] treated
+each lane as a separate instance, using a dual-branch architecture for binary segmentation and
+per-pixel embedding. They reported 95.22% accuracy at about 50 FPS. Both models, however,
+rely on heavy encoders with tens of millions of parameters.
+2.2 Lightweight and Real-Time Approaches
+As the conversation shifted from “can we detect lanes?” to “can we detect lanes on a car’s
+onboard computer?”, lighter models started gaining attention. ENet [5] showed that you could
+get an 18×speed improvement with 79×fewer parameters, though it was designed for gen-
+eral segmentation rather than lanes specifically. ERFNet [4] pushed this further with residual
+factorised convolutions, reaching 83 FPS on Cityscapes.
+On the backbone side, MobileNetV3 [6] is particularly relevant to our work. It was discov-
+ered through hardware-aware Neural Architecture Search (NAS) and is specifically tuned for
+mobile-class CPUs. More recently, CFRNet [14] from 2025 achieved a remarkable 259 FPS
+with only 1.57M parameters using a custom cascade-fusion block. However — and this mat-
+ters for our comparison — CFRNet trains from scratch without ImageNet pretrained weights,
+which we found to be important for convergence on small datasets like TuSimple.
+3
+--- PAGE 11 ---
+2.3 Attention Mechanisms for Segmentation
+The idea behind CBAM [7] is quite intuitive: first figure outwhichfeature channels are im-
+portant (channel attention), then figure outwherein the spatial map to focus (spatial attention).
+Channel attention uses global average and max pooling fed through a small shared MLP. Spa-
+tial attention concatenates channel-pooled maps and runs them through a 7×7 convolution. The
+whole thing adds a negligible number of parameters. What drew us to CBAM specifically —
+over alternatives like SE blocks or self-attention — is that it provides explicit spatial attention
+maps we can visualise, which matters a lot when you need to verify that the model is actually
+looking at lane markings and not at some spurious pattern.
+2.4 Loss Functions for Imbalanced Segmentation
+This is a problem we ran into immediately. In a typical TuSimple image, lane pixels make up
+maybe 3–4% of the frame. If you train with standard cross-entropy, the model quickly learns
+that predicting “background everywhere” gives 96% accuracy, which is obviously useless. Fo-
+cal Loss [8] helps by down-weighting the easy background examples through a modulating
+factor(1−p t)γ. Dice Loss [9] takes a different angle, directly optimising the overlap be-
+tween prediction and ground truth. We ended up combining both, which we discuss in detail in
+Chapter 6.
+2.5 Comparison of Recent Methods
+Table 2.1: Comparative Analysis of Recent Lane Detection Methods
+S.No. Method Year Key Technique Dataset Performance
+1 SCNN 2018 Spatial conv propa-
+gationTuSimple 96.53%
+Acc
+2 LaneNet 2018 Instance segmenta-
+tionTuSimple 95.22%
+Acc
+3 ENet-SAD 2019 Self-attention distil-
+lationTuSimple 95.92%
+Acc
+4 ERFNet 2018 Residual factorised
+convCityscapes 83 FPS
+5 CLRNet 2022 Cross-layer refine-
+ment, Line IoUTuSimple+CULane SOTA
+6 CFRNet 2025 Cascade-fusion mo-
+bile blockTuSimple 259 FPS
+7Ours
+(MobileNetV3-
+CBAM-UNet)2025 MobileNetV3 +
+CBAM-UNet +
+Focal-DiceTuSimple 80.30% F1
+4
+--- PAGE 12 ---
+Chapter 3
+Research Gaps
+After going through the literature, a few things became clear about what has been done well and
+what is still missing. The gaps listed here are not just academic observations — they directly
+shaped the design choices we made.
+3.1 Computational Efficiency vs. Accuracy Trade-off
+There is an awkward divide in the field right now. On one side, SCNN, LaneNet, and CLRNet
+deliver strong accuracy numbers but carry 20 to 50 million parameters — far too heavy for any
+realistic embedded deployment. On the other side, lightweight models like ENet and ERFNet
+are fast enough but tend to plateau at lower accuracy levels, partly because they train from
+scratch without leveraging ImageNet features. Nobody seems to have found a clean middle
+ground, at least not for lane detection specifically.
+3.2 Absence of Pretrained Lightweight Encoders
+This surprised us. MobileNetV3-Small is arguably one of the best efficiency-vs-accuracy back-
+bones available, and it comes with ImageNet pretrained weights out of the box. Yet we could
+not find a single study that uses it as the encoder in a proper UNet-style decoder for lane seg-
+mentation, let alone one that adds attention mechanisms in the decoder path.
+3.3 Class Imbalance Not Addressed Systematically
+Most lightweight lane detection papers either use standard cross-entropy (which, as noted ear-
+lier, is problematic when 95% of pixels are background) or mention Focal Loss in passing
+without investigating whether combining it with a region-based loss like Dice would help. In
+our early experiments, this combination made a noticeable difference, yet we found no prior
+work studying it in the lightweight lane detection setting.
+3.4 Interpretability Deficit
+When we showed early model predictions to our supervisor, the first question was: “How do
+you know it is looking at the lane markings and not at something else?” That is a fair question,
+and most lightweight models simply cannot answer it. They produce a binary mask, and you
+5
+--- PAGE 13 ---
+either trust it or you do not. For anything safety-related, that is not good enough. CBAM’s
+spatial attention maps gave us a way to actually verify where the network is focusing.
+3.5 Lack of Systematic Ablation Studies for Lightweight Mod-
+els
+Another gap we noticed: many papers in this space propose a model and report final numbers,
+but they rarely break down how much each component (augmentation, loss function, attention
+module) actually contributes. Without such ablation, it is hard to know whether the architecture
+matters or whether the gains come mostly from, say, a better augmentation strategy. We decided
+early on that our work would include a proper ablation.
+6
+--- PAGE 14 ---
+Chapter 4
+Problem Statement
+The core tension in lane detection today is straightforward but hard to resolve: the models that
+work best are too expensive to actually deploy, and the models cheap enough to deploy do not
+work well enough. On top of this, lane detection has a set of domain-specific difficulties —
+extreme class imbalance, thin elongated structures, and unpredictable environmental variation
+— that generic segmentation models do not address out of the box.
+The question we set out to answer in this stage of the thesis is:
+Can we build a lane detection model under 5 million parameters that maintains
+competitive pixel-level accuracy and real-time inference, while also providing spa-
+tial attention visualisations that let us verify where the model is looking?
+Specifically:
+1.Resource Constraint:Existing accurate models (>20M parameters) cannot be deployed
+on consumer embedded hardware. A model under 5M parameters that maintains com-
+petitive F1-score is needed.
+2.Class Imbalance:Standard loss functions produce degenerate solutions on lane images
+where>95% of pixels are background. A loss function that explicitly focuses training
+on lane pixels and optimises segmentation overlap is required.
+3.Generalisation:Models trained on limited data (TuSimple has∼3,600 images) overfit
+to specific lighting and road conditions. A principled augmentation strategy simulating
+real-world variation is necessary.
+4.Interpretability:A mechanism to verify that the model focuses on correct regions (lane
+markings) rather than spurious correlations is required for safety validation.
+7
+--- PAGE 15 ---
+Chapter 5
+Objectives
+Based on the gaps identified above, we defined the following concrete objectives for Stage 3:
+1. To design and implementMobileNetV3-CBAM-UNet, a lightweight encoder–decoder
+architecture for binary lane segmentation using a pretrained MobileNetV3-Small en-
+coder.
+2. To integrateCBAM attention gatesin each decoder stage to selectively refine channel
+and spatial feature responses toward lane structures.
+3. To develop and evaluate aCombined Focal-Dice lossfunction that simultaneously ad-
+dresses class imbalance and directly optimises segmentation overlap.
+4. To design aphysics-inspired data augmentation pipelinethat simulates real-world
+driving conditions including lighting change, wet-lens blur, and camera variation.
+5. To conduct asystematic ablation studyquantifying the contribution of each component
+(augmentation, loss function, CBAM) on the TuSimple benchmark.
+6. To evaluatecomputational efficiency(parameters, FPS, VRAM) and compare against
+state-of-the-art methods.
+7. To generateCBAM attention mapsand qualitative predictions demonstrating model
+interpretability and correctness.
+8. To establish aCULane pipelineas a foundation for future cross-dataset generalization
+studies.
+8
+--- PAGE 16 ---
+Chapter 6
+Proposed Methodology
+We arrived at the final model through a process that involved quite a bit of trial and error.
+The broad approach — encoder-decoder with attention — was decided upfront based on the
+literature review, but the specific choices (which backbone, where to put attention, how to
+weight the loss components) required experimentation. This chapter lays out the final design.
+6.1 Architecture: MobileNetV3-CBAM-UNet
+Figure 6.1: MobileNetV3-CBAM-UNet Architecture. Blue: MobileNetV3-Small encoder
+stages (E1–E4). Purple: Asymmetric UNet decoder stages (D1–D4). Dark blue: CBAM atten-
+tion gates. Orange arcs: skip connections. Green: binary lane mask output.
+The overall structure is a UNet-style encoder-decoder, but we made several modifications
+to keep it small and suited for lane detection. Figure 6.1 shows the full architecture.
+6.1.1 Encoder: MobileNetV3-Small
+We chose MobileNetV3-Small [6] as the encoder after trying both MobileNetV2 and EfficientNet-
+B0 in preliminary runs. MobileNetV3-Small gave the best trade-off between speed and feature
+quality for our input resolution. It uses depthwise separable convolutions and squeeze-and-
+excite blocks internally, and we extract feature maps at four spatial scales (strides 2, 4, 8,
+and 16) to feed into the decoder through skip connections. Using pretrained ImageNet weights
+turned out to be quite important — without them, the model took roughly twice as many epochs
+to converge on TuSimple’s relatively small training set.
+9
+--- PAGE 17 ---
+Table 6.1: MobileNetV3-Small Encoder Stage Summary
+Stage Output Size Channels Stride Block Type
+E1 128×256 16 /2 Conv + BN + HSwish
+E2 64×128 24 /4 Bottleneck (bneck)
+E3 32×64 48 /8 Bottleneck (bneck)
+E4 16×32 576 /16 Bottleneck + SE
+6.1.2 Decoder: Asymmetric UNet
+The decoder side has four stages, D4 through D1, which progressively upsample the feature
+maps back to the original 256×512 resolution. We call it “asymmetric” because the decoder
+channels are much narrower than what standard UNet uses — this was a deliberate choice to
+keep the parameter count down. Each decoder stage consists of:
+•Transposed convolution(2×2, stride 2) for upsampling.
+•Skip-connection concatenationfrom the corresponding encoder stage.
+•Double convolution block: two 3×3 convolutions with Batch Normalization and ReLU.
+•CBAM attention gateapplied to the output features.
+A final1×1convolution produces the single-channel binary lane mask.
+6.1.3 CBAM Attention Gates
+We place a CBAM module after each decoder block. The reason for putting it in the decoder
+(rather than the encoder) is that the encoder is pretrained and frozen during initial epochs —
+adding learnable attention there would interfere with the pretrained representations. In the
+decoder, CBAM can learn to selectively highlight lane-relevant features as the spatial resolution
+increases.
+Each CBAM has two stages:
+•Channel Attention:The feature map is globally average-pooled and max-pooled, each
+result goes through a shared two-layer MLP (reduction ratio of 16), and the outputs are
+summed and passed through sigmoid. This tells the network which feature channels
+matter.
+•Spatial Attention:The channel-wise average and max are concatenated and run through
+a 7×7 convolution followed by sigmoid. This produces a spatial map indicating where
+the network should focus — and for lanes, these maps turn out to trace the lane markings
+quite clearly (see Section 7.9).
+All four CBAM modules together add only11,400 parameters, which is about 0.33% of
+the total model. Negligible in terms of compute, but the interpretability benefit is substantial.
+10
+--- PAGE 18 ---
+6.2 Loss Function: Combined Focal-Dice
+6.2.1 Focal Loss
+We discussed the class imbalance problem earlier. Focal Loss [8] was originally designed
+for object detection, but it works well here too. The idea is to down-weight pixels the model
+already classifies correctly (mostly background), letting it focus training effort on the hard cases
+— which, in our setting, are the lane pixels:
+Lfocal=−α(1−p t)γlog(p t)(6.1)
+We usedα= 0.25andγ= 2.0, following the original paper’s recommendations.
+6.2.2 Dice Loss
+Dice Loss directly optimises the segmentation overlap metric:
+Ldice= 1−2Ppigi+ϵPpi+Pgi+ϵ(6.2)
+wherep iare predicted probabilities,g iare ground-truth binary values, andϵ= 10−6ensures
+numerical stability.
+6.2.3 Combined Loss
+The final training objective combines both terms:
+Ltotal=L focal+λ· L dice, λ= 0.5(6.3)
+We settled onλ= 0.5after some experimentation. Higher values caused unstable gra-
+dients in the first few epochs (when the model’s predictions are essentially random, the Dice
+denominator is very small). At 0.5, the Focal term dominates early on, and Dice kicks in once
+predictions start to improve.
+6.3 Data Augmentation Pipeline
+A multi-stage augmentation pipeline was designed to simulate real-world driving conditions:
+Table 6.2: Data Augmentation Pipeline
+Transform Parameters Prob. Simulates
+Horizontal Flip – 0.50 Lane symmetry
+Random Rotation±5◦0.50 Camera pitch/roll
+Color Jitter Brightness, contrast, HUE 0.50 Lighting variation
+Gaussian Blur Radius 0.5–1.5 0.30 Rain / cheap cameras
+Gamma Correctionγ∈[0.7,1.4]0.50 Day/night/tunnel
+One detail that tripped us up initially: geometric transforms (flip, rotation) need to be ap-
+plied identically to both the image and its lane mask. The photometric transforms (color jitter,
+11
+--- PAGE 19 ---
+blur, gamma) only apply to the image — forgetting this and applying a color jitter to the mask
+produces garbage training data, which we learned the hard way.
+6.4 Training Configuration
+Table 6.3: MobileNetV3-CBAM-UNet Training Configuration
+Parameter Value
+Framework PyTorch 2.x
+Optimizer AdamW (weight decay10−4)
+Learning Rate10−3(initial)
+LR Schedule Cosine Annealing to10−5
+Batch Size 8
+Training Epochs 20
+Input Resolution 256×512
+Loss Function Combined Focal-Dice (λ= 0.5)
+GPU NVIDIA RTX 3050 6 GB Laptop GPU
+Training Time≈50 minutes
+VRAM Usage 982 MB / 6,440 MB (15.3%)
+12
+--- PAGE 20 ---
+Chapter 7
+Work Done
+7.1 Transition from Stage 2 to Stage 3
+In Stage 2, we built a VGG-UNet model that reached 98.2% pixel accuracy on TuSimple. The
+results looked promising, but there was an obvious problem: VGG16 alone has 29.4 million
+parameters, the full model weighed 112 MB, and it consumed over 3 GB of VRAM. Running it
+on anything less than a dedicated desktop GPU was out of the question. It also had no built-in
+way to show uswhereit was focusing. Stage 3 was about fixing both of these issues:
+• Replacing the VGG16 encoder withMobileNetV3-Small— 8.6×fewer encoder param-
+eters.
+• AddingCBAM attention gatesin the decoder for interpretability and improved feature
+selectivity.
+• Replacing Binary Cross-Entropy + Dice with theCombined Focal-Diceloss for im-
+proved class-imbalance handling.
+• Extending the augmentation pipeline withgamma correction and Gaussian blurto
+simulate adverse conditions.
+• Reducing total parameters from29.4M to 3.4Mwhile maintaining competitive accuracy.
+7.2 Dataset Preparation
+All experiments in Stage 3 used the TuSimple lane detection dataset. It is not the largest lane
+dataset out there — CULane has about 130K images — but it is well-curated and widely used
+as a benchmark:
+•Training set:3,626 images from the officialtrain setsplit.
+•Test set:2,782 images fromtest set. We report all evaluation metrics on this set.
+•Input resolution:We resize everything to 256×512 pixels, which is a common choice
+that balances detail and compute.
+•Ground truth:Binary lane masks. These were generated from the polygon annotations
+provided with the dataset.
+13
+--- PAGE 21 ---
+•Preprocessing:Standard ImageNet normalization (mean = [0.485, 0.456, 0.406], std =
+[0.229, 0.224, 0.225]), since our encoder was pretrained on ImageNet.
+7.3 Implementation Details
+Everything was implemented in PyTorch. A few decisions worth mentioning since they affect
+reproducibility:
+•Encoder weights:Loaded directly fromtorchvision.models.mobilenet v3small
+withpretrained=True. We freeze the encoder for the first 5 epochs, then unfreeze
+and fine-tune.
+•Decoder initialization:Kaiming normal initialization for all decoder convolutional lay-
+ers. We tried Xavier as well but Kaiming gave slightly more stable early training.
+•CBAM reduction ratio:16 for the channel attention MLP. We tried 8 and 32; 16 was a
+reasonable default.
+•Threshold:Sigmoid output is thresholded at 0.5 for the final binary mask. We did not
+tune this value.
+•Evaluation metrics:Pixel accuracy, F1-score (treating lane as the positive class), and
+mean IoU, all computed on the full TuSimple test set (2,782 images).
+7.4 Ablation Study
+To understand how much each design choice actually matters — rather than just reporting the
+final number — we trained four model variants, each adding one component on top of the
+previous one. The results are in Table 7.1.
+Table 7.1: Ablation Study on TuSimple Test Set (2,782 images). Best results inbold.
+Model Variant CBAM Loss Aug F1 (%) mIoU (%)
+Baseline✗Focal✗ 77.27 62.96
++ Augmentation✗Focal✓ 79.69 66.24
++ Combined Loss (F+D)✗F+D✓ 80.33 67.12
+Full Model (Ours)✓F+D✓ 80.30 67.09
+Note:✓= enabled,✗= disabled. F+D = Combined Focal + Dice Loss.
+7.4.1 Key Findings from Ablation
+•Augmentation matters the most.Adding the five-transform pipeline boosted mIoU
+by3.28 pointsover the bare baseline. This was actually the biggest single gain in the
+entire ablation, which suggests that TuSimple’s training images — mostly clear-weather
+highway footage — are simply not diverse enough on their own.
+14
+--- PAGE 22 ---
+•The combined loss helps, at no extra cost.Switching from Focal-only to Combined
+Focal-Dice gave+0.88 mIoU. There is zero additional compute involved; it is purely a
+change in the loss computation.
+•CBAM does not improve the numbers on TuSimple — but that is not the whole
+story.The full model with CBAM scores 67.09% mIoU versus 67.12% without it. Sta-
+tistically, that is a wash. However, the spatial attention maps (Section 7.9) clearly show
+that CBAM directs the decoder toward lane markings. We expect this to matter more on
+harder datasets like CULane, where distinguishing lanes from road edges and shadows
+requires more spatial selectivity.
+7.5 Training Dynamics
+Figure 7.1: Training loss curve of MobileNetV3-CBAM-UNet on TuSimple over 20 epochs
+using Combined Focal-Dice loss with Cosine Annealing learning rate schedule. Loss decreases
+from 0.2504 (epoch 1) to 0.1061 (epoch 20) — a 57.6% reduction with smooth monotonic
+convergence.
+The loss curve in Figure 7.1 was reassuring. It drops from 0.2504 at epoch 1 down to 0.1061
+by epoch 20 — a 57.6% reduction — and does so smoothly, without the spikes or oscillation
+that can happen when Dice Loss gradients blow up early in training. The characteristic slow-
+down in later epochs comes from the Cosine Annealing schedule, which gradually reduces the
+learning rate from10−3to10−5. The fact that we saw no instability at all suggests that the
+λ= 0.5Dice weighting is conservative enough to avoid the numerical issues we had read
+about in earlier papers.
+7.6 Comparison with State-of-the-Art
+Table 7.2 puts our model side by side with the methods discussed in the literature review. A
+few caveats apply, which we note below the table.
+15
+--- PAGE 23 ---
+Table 7.2: Comparison with State-of-the-Art Methods on TuSimple.†denotes per-point
+TuSimple accuracy metric.Bold: best among lightweight models.
+Method Params FPS F1 (%) Acc (%)
+SCNN [1]†∼20M∼7 – 96.53
+LaneNet [2]†∼20M 50 – 95.22
+ENet-SAD [3]†∼0.9M – – 95.92
+ERFNet [4]∼2.1M 83 – 91.50
+CFRNet [14] 1.57M 259∼80†–
+VGG-UNet (Stage 2)29.4M 68 95.0 98.20
+MobileNetV3-CBAM-UNet (Ours) 3.4M 84 80.30 98.32
+An important caveat:“Pixel accuracy” and the “TuSimple per-point accuracy” used by
+SCNN and LaneNet aredifferent metrics. Our 98.32% pixel accuracy counts every pixel in
+the image (including the 95% that are background), so it is naturally high and not directly
+comparable to SCNN’s 96.53%. Our F1-score of 80.30% is pixel-level and lane-class-specific,
+which gives a much more honest picture of performance.
+7.6.1 Key Observations
+A few things stand out from the comparison:
+•We got the model 8.6×smallerthan Stage 2’s VGG-UNet (3.4M vs. 29.4M parameters)
+while pixel accuracy actually wentupslightly (98.32% vs. 98.20%). That was a pleasant
+surprise.
+•84 FPS is comfortably real-time.The standard threshold for autonomous driving is 30
+FPS. We are nearly three times above that, on a laptop GPU no less.
+•VRAM usage is remarkably low— 982 MB out of 6,440 MB available (15.3%). This
+means the model could likely run on much cheaper hardware, or at higher input resolution
+if needed.
+•Compared to CFRNet,we are slower (84 vs. 259 FPS) and larger (3.4M vs. 1.57M
+params). But CFRNet does not use pretrained weights, does not provide an ablation
+study, and has no attention-based interpretability. We see these as important trade-offs
+rather than straightforward losses.
+•Compared to SCNN and LaneNet,we use about 6×fewer parameters and run at sig-
+nificantly higher speed, with competitive lane-class F1.
+7.7 Hardware Efficiency Profile
+What struck us most about these numbers is the VRAM headroom. Using only 15% of a 6 GB
+GPU leaves a lot of room — enough to comfortably bump the input resolution to 480×854
+(which might help with far-field lane detection), or to deploy the model on significantly cheaper
+embedded platforms like the Jetson Nano or Jetson Xavier NX without worrying about memory
+limits.
+16
+--- PAGE 24 ---
+Table 7.3: Hardware Efficiency of MobileNetV3-CBAM-UNet on RTX 3050 6 GB
+Property Value
+Total Parameters 3,416,873
+CBAM Parameter Overhead 11,400 (0.33%)
+GPU VRAM Usage (batch=8) 982 MB / 6,440 MB (15.3%)
+Inference Speed (batch=4) 84 FPS at 256×512
+Training Time (20 epochs)≈50 minutes
+Input Resolution 256×512
+Model File Size≈13 MB
+7.8 Qualitative Results
+Figure 7.2: Qualitative lane detection results on TuSimple test images. Row 1: Input images.
+Row 2: Model predictions (green overlay). Row 3: Ground truth annotations (orange overlay).
+The model successfully detects multiple lanes with sharp boundaries under varying vehicle
+densities and viewing distances.
+We selected images from across the test set to show a range of scenarios rather than cherry-
+picking the best ones. Figure 7.2 shows these results, and we were broadly satisfied with what
+the model produces:
+• It picks up multiple lanes (typically 2–4 per image) without confusing adjacent markings.
+17
+--- PAGE 25 ---
+• Both nearby (thick) and distant (thin) lines get detected, though the far-field ones are
+naturally noisier.
+• Even when vehicles partially block the view of a lane marking, the model usually fills in
+the gap correctly.
+• Comparing the green predicted overlay against the orange ground truth, the alignment is
+quite close in most cases.
+7.9 CBAM Attention Map Visualisation
+Figure 7.3: CBAM spatial attention maps extracted at three decoder scales (Dec-4, Dec-2, Dec-
+1) for three test images. Brighter (yellow) regions indicate higher attention weight. The mid-
+scale (Dec-2) maps clearly highlight lane marking positions, confirming CBAM’s effectiveness
+in focusing on thin, elongated structures.
+We extracted attention maps from three of the four decoder stages to see what happens at
+different spatial resolutions. What Figure 7.3 reveals is interesting:
+• AtDecoder-4(the coarsest scale, stride/16), attention is broad — it mostly highlights the
+road surface in general, which makes sense since at 16×16 resolution the model cannot
+distinguish individual lanes.
+• AtDecoder-2(mid-scale, stride/4), something clearly useful happens. The bright yellow
+regions in the attention map trace the lane markings quite precisely. This was the “aha”
+moment for us — it confirmed that CBAM was doing what we hoped, directing the
+decoder’s attention to the thin structures that matter.
+18
+--- PAGE 26 ---
+• AtDecoder-1(finest scale, stride/2), attention becomes fairly uniform. By this point,
+the features have already been refined enough that the final 1×1 convolution can handle
+boundary prediction on its own.
+From a practical standpoint, being able to show these visualisations matters. If this model
+were ever deployed in a real vehicle, regulators and safety engineers would want to knowwhy
+it made a particular prediction, not justwhatit predicted.
+7.10 Failure Case Analysis
+Figure 7.4: Failure case analysis on TuSimple test images (lowest IoU samples). Green = model
+prediction, Orange = ground truth. Typical failure modes include lane merging/branching,
+vehicle occlusion, and low-contrast markings.
+No model is perfect, and we think it is important to be transparent about where ours fails.
+We sorted the test images by IoU and looked at the worst ones. Figure 7.4 shows some of these,
+and three patterns kept coming up:
+•Merging and branching lanes:At highway on-ramps and exits, where one lane splits
+into two or two lanes merge, the model tends to predict a single blob rather than tracking
+the separate paths. This is probably because TuSimple has very few such examples in its
+training set.
+•Occlusion by vehicles:When a car or truck sits right on top of a lane marking, the
+model cannot see the paint and simply does not predict anything there. This is somewhat
+expected but still a limitation.
+19
+--- PAGE 27 ---
+•Faded markings:Worn-out paint that barely contrasts against the road surface leads to
+missed detections. Our gamma correction augmentation helps somewhat, but it cannot
+fully compensate for near-invisible markings.
+All three of these issues point toward the need for evaluation on CULane, which specifi-
+cally includes test scenarios for night driving, shadows, crowded traffic, and even missing lane
+markings.
+7.11 Comparison: Stage 2 vs. Stage 3
+Table 7.4: Detailed Comparison: VGG-UNet (Stage 2) vs. MobileNetV3-CBAM-UNet (Stage
+3)
+Aspect Stage 2: VGG-UNet Stage 3: MobileNetV3-CBAM-UNet
+Encoder VGG16 (ImageNet) MobileNetV3-Small (ImageNet)
+Attention Implicit (skip-conn.) Explicit CBAM gates
+Loss Function BCE + Dice Focal + Dice (Combined)
+Augmentation Basic (flip, rotation) Extended (+gamma, +Gaussian blur)
+Parameters 29.4M3.4M (8.6×smaller)
+Model Size 112 MB∼13 MB
+Pixel Accuracy 98.20%98.32%
+F1-Score 95.0%∗80.30%†
+mIoU 79.0%∗67.09%†
+FPS 6884
+VRAM Usage∼3.2 GB982 MB (15.3%)
+Ablation Study NoYes (4 variants)
+Attention Maps NoYes (CBAM)
+Interpretability NoneFull (attention viz)
+∗Stage 2 F1 and IoU refer to per-image validation metrics on TuSimple validation split (not
+the 2,782-image test set).
+†Stage 3 metrics evaluated on the full TuSimple test set (2,782 images), pixel-level.
+20
+--- PAGE 28 ---
+Chapter 8
+Next Steps and Future Work
+8.1 CULane Cross-Dataset Evaluation
+We have already written the code for CULane — a custom dataset loader that handles CULane’s
+different annotation format, a training script, and a per-scenario evaluation module. What
+remains is downloading the actual data (about 40 GB) and running the experiments:
+1. Download the CULane dataset (≈40 GB, 133,235 images).
+2. Fine-tune MobileNetV3-CBAM-UNet on CULane training set.
+3. Evaluate per scenario: shadow, night, no-line, curve, crossroad, arrow, dazzle, crowd.
+4. Report F1-score per scenario and compare with SCNN, LaneNet, and CLRNet.
+Target:F1-score>70% on CULane test set, demonstrating cross-dataset generalization.
+8.2 MobileNetV3-Large Scalability Study
+One natural question is whether upgrading from MobileNetV3-Small to MobileNetV3-Large
+(∼5.4M parameters) would meaningfully improve accuracy. The larger variant is still well
+under 10M parameters, so it would remain “lightweight” by any reasonable definition. Based
+on the ImageNet accuracy gap between the two variants, we would expect roughly +1–2 mIoU,
+but this needs to be verified experimentally.
+8.3 Multi-Class Lane Instance Segmentation
+Extend binary segmentation to multi-class lane detection, distinguishing:
+• Individual lane instances (left, center, right).
+• Lane marking types (solid, dashed, double solid).
+21
+--- PAGE 29 ---
+8.4 Embedded Deployment Optimization
+Optimize the model for embedded deployment:
+• Export to ONNX format for hardware-agnostic deployment.
+• Apply TensorRT optimization for Jetson Xavier NX.
+• Evaluate FPS and latency on Jetson Nano (4 GB) and Jetson Xavier NX.
+• Apply INT8 quantization to further reduce model size and inference time.
+8.5 Higher Resolution Inference
+Given that we are only using about 15% of the GPU’s memory, there is room to try higher input
+resolutions. Going from 256×512 to 480×854, for example, would give the model much more
+pixel-level detail for far-field lane markings, which are currently the thinnest and hardest to
+detect. Whether this actually improves mIoU or just slows things down is something we plan
+to test.
+8.6 Research Goals Summary
+Table 8.1: Research Goals and Target Metrics
+Goal Current Target
+TuSimple F1-Score 80.30% – (achieved)
+TuSimple mIoU 67.09% – (achieved)
+CULane F1-Score Pipeline ready>70%
+Model Parameters 3.4M<5M
+Inference Speed 84 FPS>30 FPS (achieved)
+VRAM Usage 982 MB<2 GB (achieved)
+Jetson Xavier FPS TBD>20 FPS
+22
+--- PAGE 30 ---
+Chapter 9
+Summary
+Looking back at what we set out to do at the start of Stage 3 and what we actually achieved, we
+are satisfied with the progress. The central question — whether a model under 5M parameters
+can handle lane detection competitively — has been answered with a clear yes, at least on
+TuSimple.
+Here is what Stage 3 produced:
+•A much smaller model that works.MobileNetV3-CBAM-UNet brings the parameter
+count down from 29.4M (Stage 2) to 3.4M, an 8.6×reduction. Pixel accuracy actually
+improved slightly to 98.32%.
+•A loss function that handles imbalance properly.The Combined Focal-Dice loss gave
+us +0.88 mIoU over using Focal Loss alone, at zero additional compute cost.
+•Augmentation turned out to be the biggest lever.The five-transform pipeline added
++3.28 mIoU over the baseline — more than any architectural change, which says some-
+thing about how limited TuSimple’s training distribution is.
+•A proper ablation.Four model variants, each adding one component, so we can actually
+justify each design choice with numbers rather than intuition.
+•Fast and light.84 FPS on a laptop GPU, using under 1 GB of VRAM.
+•Interpretability through attention maps.The CBAM spatial maps clearly show the
+model focusing on lane markings, which is important for any safety-critical discussion.
+•Honest failure analysis.We documented the three main ways the model breaks down
+— merging lanes, occlusion, and faded paint — rather than sweeping them under the rug.
+•CULane pipeline ready.The dataset loader, trainer, and per-scenario evaluator are writ-
+ten and tested; we just need the data.
+The bigger takeaway, we think, is that you do not necessarily need a 20-million-parameter
+model to detect lanes. With the right combination of a lightweight pretrained backbone, a task-
+appropriate loss function, and a well-designed augmentation strategy, competitive results are
+within reach on hardware that most students and researchers can actually afford. Stage 4 will
+focus on whether these results hold up on CULane’s much harder scenarios.
+23
+--- PAGE 31 ---
+Bibliography
+[1] Pan, X., Shi, J., Luo, P., Wang, X., & Tang, X. (2018). Spatial as deep: Spatial CNN
+for traffic scene understanding.Proceedings of the AAAI Conference on Artificial Intelli-
+gence, 32(1).https://doi.org/10.1609/aaai.v32i1.12283
+[2] Neven, D., De Brabandere, B., Georgoulis, S., Proesmans, M., & Van Gool, L. (2018).
+Towards end-to-end lane detection: An instance segmentation approach.IEEE Intelligent
+Vehicles Symposium (IV), pp. 286–291.https://doi.org/10.1109/IVS.2018
+.8500547
+[3] Hou, Y ., Ma, Z., Liu, C., & Loy, C. C. (2019). Learning lightweight lane detection CNNs
+by self attention distillation.ICCV, pp. 1013–1021.https://doi.org/10.1109/
+ICCV.2019.00110
+[4] Romera, E., Alvarez, J. M., Bergasa, L. M., & Arroyo, R. (2018). ERFNet: Efficient
+residual factorized ConvNet for real-time semantic segmentation.IEEE Transactions on
+Intelligent Transportation Systems, 19(1), 263–272.https://doi.org/10.1109/
+TITS.2017.2750080
+[5] Paszke, A., Chaurasia, A., Kim, S., & Culurciello, E. (2016). ENet: A deep neural net-
+work architecture for real-time semantic segmentation.arXiv preprint arXiv:1606.02147.
+https://arxiv.org/abs/1606.02147
+[6] Howard, A., Sandler, M., Chu, G., Chen, L.-C., Chen, B., Tan, M., . . . & Adam, H. (2019).
+Searching for MobileNetV3.ICCV, pp. 1314–1324.https://doi.org/10.1109/
+ICCV.2019.00140
+[7] Woo, S., Park, J., Lee, J.-Y ., & Kweon, I. S. (2018). CBAM: Convolutional block attention
+module.ECCV, pp. 3–19.https://doi.org/10.1007/978-3-030-01234-2
+_1
+[8] Lin, T.-Y ., Goyal, P., Girshick, R., He, K., & Doll ´ar, P. (2017). Focal loss for dense object
+detection.ICCV, pp. 2980–2988.https://doi.org/10.1109/ICCV.2017.324
+[9] Milletari, F., Navab, N., & Ahmadi, S.-A. (2016). V-Net: Fully convolutional neu-
+ral networks for volumetric medical image segmentation.3DV, pp. 565–571.https:
+//doi.org/10.1109/3DV.2016.79
+[10] Ronneberger, O., Fischer, P., & Brox, T. (2015). U-Net: Convolutional networks for
+biomedical image segmentation.MICCAI, pp. 234–241.https://doi.org/10.1
+007/978-3-319-24574-4_28
+24
+--- PAGE 32 ---
+[11] Zheng, T., Huang, Y ., Liu, Y ., Tang, W., Yang, Z., Cai, D., & He, X. (2022). CLRNet:
+Cross layer refinement network for lane detection.CVPR, pp. 898–907.https://do
+i.org/10.1109/CVPR52688.2022.00097
+[12] Tabelini, L., Berriel, R., Paix ˜ao, T. M., Badue, C., De Souza, A. F., & Oliveira-Santos, T.
+(2021). LaneATT: Keep your eyes on the lane: Real-time attention-guided lane detection.
+CVPR, pp. 294–302.https://doi.org/10.1109/CVPR46437.2021.00036
+[13] Qin, Z., Zhang, P., Li, X., Wu, Y ., Xu, C., & Yao, L. (2022). Ultra fast deep lane detection
+with hybrid anchor driven ordinal classification.IEEE TPAMI.https://doi.org/
+10.1109/TPAMI.2022.3143097
+[14] Bashree, N., Islam, N., Habibur Rahman, S. M., Jahan, C. S., & Wahid, Z. (2025). CFR-
+Net: A Cascade Fusion and Refinement Network for real-time lane detection.CAAI Trans-
+actions on Intelligence Technology.https://doi.org/10.1049/cit2.12415
+[15] Deng, H., & Wu, T. (2022). Simultaneous vehicle and lane detection using MobileNetV3
+for autonomous driving.Sensors, 22(11), 4124.https://doi.org/10.3390/s2
+2114124
+[16] Rani, R., Kumar, P., Singh, M., & Sharma, A. (2024). Deep learning architectures for
+autonomous driving: A comprehensive survey and future directions.ACM Computing
+Surveys, 56(8), 1–38.https://doi.org/10.1145/3631472
+25
+--- PAGE 33 ---
+Publications
+1. A. Patel, R. Rani, “Lightweight Lane Detection Using MobileNetV3-CBAM-UNet with
+Combined Focal-Dice Loss,”2nd International Conference on Power and Intelligent
+Control Systems (PICS-2026), Paper ID: 364, NIT Hamirpur, India, May 2026. [Sub-
+mitted]
+26
+--- PAGE 34 ---
+6%
+Overall Similarity
+The combined total of all matches, including overlapping sources, for each database.
+Filtered from the Report
+Bibliography
+Match Groups
+25
+Not Cited or Quoted  6%
+Matches with neither in-text citation nor quotation marks
+0
+Missing Quotations  0%
+Matches that are still very similar to source material
+0
+Missing Citation  0%
+Matches that have quotation marks, but no in-text citation
+0
+Cited and Quoted  0%
+Matches with in-text citation present, but no quotation marks
+Top Sources
+3%
+Internet sources
+4%
+Publications
+2%
+Submitted works (Student Papers)
+Integrity Flags
+0 Integrity Flags for Review
+No suspicious text manipulations found.
+Our system's algorithms look deeply at a document for any inconsistencies that 
+would set it apart from a normal submission. If we notice something strange, we flag 
+it for you to review.
+A Flag is not necessarily an indicator of a problem. However, we'd recommend you 
+focus your attention there for further review.
+Page 2 of 33 - Integrity Overview
+Submission ID
+trn:oid:::1:3535726002
+Page 2 of 33 - Integrity Overview
+Submission ID
+trn:oid:::1:3535726002

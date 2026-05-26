@@ -1,0 +1,126 @@
+% Standalone TikZ Architecture Diagram for MobileNetV3-CBAM-UNet
+% Inspired by tikz.net/neural_networks/ style
+% Can be compiled standalone or included via \input in main paper
+\documentclass[border=5pt,tikz]{standalone}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,decorations.pathreplacing,fit}
+\usepackage{xcolor}
+
+% ── Colors ──────────────────────────────────────────────────
+\colorlet{enccolor}{blue!60!cyan!70}
+\colorlet{deccolor}{violet!55!blue!60}
+\colorlet{cbamcolor}{teal!60!blue!70}
+\colorlet{skipcolor}{orange!80!red!70}
+\colorlet{outcolor}{green!55!black!70}
+\colorlet{inputcolor}{gray!40}
+\colorlet{losscolor}{red!65!black!70}
+
+\begin{document}
+\begin{tikzpicture}[
+    >=Latex,
+    every node/.style={font=\scriptsize\sffamily},
+    block/.style={draw, thick, rounded corners=2pt, minimum height=0.7cm,
+                  text=white, font=\scriptsize\sffamily\bfseries, inner sep=4pt,
+                  align=center},
+    enc/.style={block, fill=enccolor, minimum width=1.4cm},
+    dec/.style={block, fill=deccolor, minimum width=1.4cm},
+    cbam/.style={block, fill=cbamcolor, minimum width=1.0cm, minimum height=0.5cm,
+                 font=\tiny\sffamily\bfseries},
+    skip/.style={->, thick, skipcolor, dashed},
+    flow/.style={->, thick, black!70},
+    upflow/.style={->, thick, deccolor!80!black},
+    lbl/.style={font=\tiny\sffamily, text=black!70},
+  ]
+
+  % ── Input ─────────────────────────────────────────────────
+  \node[block, fill=inputcolor, minimum width=1.6cm, text=black!80]
+    (input) {Input\\$3\times256\times512$};
+
+  % ── Encoder (MobileNetV3-Small) ───────────────────────────
+  \node[enc, right=0.6cm of input] (e1) {E1\\16 ch, /2};
+  \node[enc, right=0.5cm of e1]    (e2) {E2\\24 ch, /4};
+  \node[enc, right=0.5cm of e2]    (e3) {E3\\48 ch, /8};
+  \node[enc, right=0.5cm of e3]    (e4) {E4\\576 ch, /16};
+
+  % Encoder label
+  \node[above=0.55cm of e2, font=\footnotesize\sffamily\bfseries, enccolor!80!black]
+    (enc_label) {MobileNetV3-Small Encoder};
+  \draw[enccolor!50, thick, decorate, decoration={brace, amplitude=5pt, mirror}]
+    (e1.south west) -- (e4.south east)
+    node[midway, below=6pt, font=\tiny\sffamily, text=enccolor!70!black]
+    {Pretrained on ImageNet-1K};
+
+  % ── Bottleneck ────────────────────────────────────────────
+  \node[block, fill=enccolor!80!black, right=0.6cm of e4, minimum width=1.2cm]
+    (bn) {Bottleneck\\576 ch};
+
+  % ── Decoder stages ────────────────────────────────────────
+  \node[dec, right=0.6cm of bn]   (d4) {D4\\256 ch};
+  \node[dec, right=1.1cm of d4]   (d3) {D3\\128 ch};
+  \node[dec, right=1.1cm of d3]   (d2) {D2\\64 ch};
+  \node[dec, right=1.1cm of d2]   (d1) {D1\\32 ch};
+
+  % ── CBAM blocks ───────────────────────────────────────────
+  \node[cbam, below=0.3cm of d4] (c4) {CBAM};
+  \node[cbam, below=0.3cm of d3] (c3) {CBAM};
+  \node[cbam, below=0.3cm of d2] (c2) {CBAM};
+  \node[cbam, below=0.3cm of d1] (c1) {CBAM};
+
+  % Decoder label
+  \node[above=0.55cm of d2, font=\footnotesize\sffamily\bfseries, deccolor!80!black]
+    {Asymmetric UNet Decoder + CBAM};
+
+  % ── Output ────────────────────────────────────────────────
+  \node[block, fill=outcolor, right=0.6cm of d1, minimum width=1.4cm, text=white]
+    (out) {$1\times1$ Conv\\Lane Mask};
+
+  % ── Loss ──────────────────────────────────────────────────
+  \node[block, fill=losscolor, below=0.9cm of out, minimum width=1.4cm,
+        text=white, font=\tiny\sffamily\bfseries]
+    (loss) {Combined\\Focal + Dice};
+
+  % ═══ Flow arrows ══════════════════════════════════════════
+  \draw[flow] (input) -- (e1);
+  \draw[flow] (e1) -- (e2);
+  \draw[flow] (e2) -- (e3);
+  \draw[flow] (e3) -- (e4);
+  \draw[flow] (e4) -- (bn);
+  \draw[flow] (bn) -- (d4);
+
+  % Decoder flow with upsample symbols
+  \draw[upflow] (d4) -- node[above, lbl] {$\uparrow$2$\times$} (d3);
+  \draw[upflow] (d3) -- node[above, lbl] {$\uparrow$2$\times$} (d2);
+  \draw[upflow] (d2) -- node[above, lbl] {$\uparrow$2$\times$} (d1);
+  \draw[flow]   (d1) -- (out);
+
+  % Decoder -> CBAM -> back
+  \draw[flow] (d4.south) -- (c4.north);
+  \draw[flow] (d3.south) -- (c3.north);
+  \draw[flow] (d2.south) -- (c2.north);
+  \draw[flow] (d1.south) -- (c1.north);
+
+  % CBAM feedback (curved arrows back up)
+  \draw[->, thick, cbamcolor!70!black] (c4.east) to[out=0, in=-45] ([xshift=2pt]d4.south east);
+  \draw[->, thick, cbamcolor!70!black] (c3.east) to[out=0, in=-45] ([xshift=2pt]d3.south east);
+  \draw[->, thick, cbamcolor!70!black] (c2.east) to[out=0, in=-45] ([xshift=2pt]d2.south east);
+  \draw[->, thick, cbamcolor!70!black] (c1.east) to[out=0, in=-45] ([xshift=2pt]d1.south east);
+
+  % ═══ Skip connections (curved arcs) ══════════════════════
+  \draw[skip] (e4.north) to[out=90, in=90, looseness=0.6]
+    node[above, midway, font=\tiny\sffamily, skipcolor!80!black] {skip}
+    (d4.north);
+  \draw[skip] (e3.north) to[out=90, in=90, looseness=0.4]
+    node[above, midway, font=\tiny\sffamily, skipcolor!80!black] {skip}
+    (d3.north);
+  \draw[skip] (e2.north) to[out=90, in=90, looseness=0.35]
+    node[above, midway, font=\tiny\sffamily, skipcolor!80!black] {skip}
+    (d2.north);
+  \draw[skip] (e1.north) to[out=90, in=90, looseness=0.25]
+    node[above, midway, font=\tiny\sffamily, skipcolor!80!black] {skip}
+    (d1.north);
+
+  % Loss arrow
+  \draw[->, thick, losscolor!70] (out.south) -- (loss.north);
+
+\end{tikzpicture}
+\end{document}

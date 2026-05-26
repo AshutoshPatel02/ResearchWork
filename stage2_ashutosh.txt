@@ -1,0 +1,817 @@
+Slide width: 12192000, height: 6858000
+Total slides: 23
+
+=== Slide 1 (Layout: TITLE_AND_BODY) ===
+  Shape: TEXT_BOX (17), Name: Google Shape;133;p20
+  Shape: PLACEHOLDER (14), Name: Google Shape;134;p20
+  Text: Enhancing DUCK Blocks for High-Precision Medical Segmentation
+  Shape: TEXT_BOX (17), Name: Google Shape;135;p20
+  Text: Shubham VaidyaM.Tech (DS) – 24901726Under the supervision of Dr. Samayveer SinghAssistant Professor, NIT Jalandhar
+  Shape: PICTURE (13), Name: Google Shape;136;p20
+  Shape: TEXT_BOX (17), Name: Google Shape;137;p20
+  Text: Department of Computer Science and EngineeringDr. B. R. Ambedkar National Institute of Technology Jalandhar, Punjab, India
+
+=== Slide 2 (Layout: OBJECT) ===
+  Shape: AUTO_SHAPE (1), Name: Google Shape;142;p21
+  Shape: PLACEHOLDER (14), Name: Google Shape;143;p21
+  Text: Overview
+  Shape: LINE (9), Name: Google Shape;144;p21
+  Shape: PLACEHOLDER (14), Name: Google Shape;145;p21
+  Text: ‹#›
+  Shape: TEXT_BOX (17), Name: Google Shape;146;p21
+  Text: Department of Computer Science and Engineering
+  Shape: AUTO_SHAPE (1), Name: Google Shape;147;p21
+  Shape: TEXT_BOX (17), Name: Google Shape;148;p21
+  Text: Introduction
+Literature Review
+Research Gap
+Problem Statement
+Research Objectives
+Methodology
+Results
+Conclusion
+Future Work
+References
+  Shape: PICTURE (13), Name: Google Shape;149;p21
+
+=== Slide 3 (Layout: OBJECT) ===
+  Shape: AUTO_SHAPE (1), Name: Google Shape;154;p22
+  Shape: LINE (9), Name: Google Shape;155;p22
+  Shape: PLACEHOLDER (14), Name: Google Shape;156;p22
+  Text: ‹#›
+  Shape: TEXT_BOX (17), Name: Google Shape;157;p22
+  Text: Department of Computer Science and Engineering
+  Shape: AUTO_SHAPE (1), Name: Google Shape;158;p22
+  Text: 
+
+
+
+
+Introduction
+
+Literature Review
+
+Research Gaps
+
+Problem Statement
+
+Objectives
+
+Methodology
+
+Conclusion
+
+References
+  Shape: PICTURE (13), Name: Google Shape;159;p22
+  Shape: AUTO_SHAPE (1), Name: Google Shape;160;p22
+  Text: Colorectal cancer is a type of cancer that starts in the colon or rectum, usually from abnormal growths called polyps that can become malignant over time.
+It is one of the most common cancers worldwid
+  Shape: PLACEHOLDER (14), Name: Google Shape;161;p22
+  Text: Introduction
+  Shape: PICTURE (13), Name: Google Shape;162;p22
+  Shape: TEXT_BOX (17), Name: Google Shape;163;p22
+  Text: Fig. 1 . Polyp Image [2]
+
+
+=== Slide 4 (Layout: OBJECT) ===
+  Shape: AUTO_SHAPE (1), Name: Google Shape;168;p23
+  Shape: LINE (9), Name: Google Shape;169;p23
+  Shape: PLACEHOLDER (14), Name: Google Shape;170;p23
+  Text: ‹#›
+  Shape: TEXT_BOX (17), Name: Google Shape;171;p23
+  Text: Department of Computer Science and Engineering
+  Shape: TEXT_BOX (17), Name: Google Shape;172;p23
+  Text: Type of CRCs
+  Shape: PLACEHOLDER (14), Name: Google Shape;173;p23
+  Text: Introduction[Cont.]
+  Shape: PLACEHOLDER (14), Name: Google Shape;174;p23
+  Text:  Adenocarcinoma is the most common type of colorectal cancer (around 95% of cases), arising from the glandular cells of the colon and rectum.
+
+ Rare types include carcinoid tumors, gastrointestinal st
+  Shape: PICTURE (13), Name: Google Shape;175;p23
+  Shape: TEXT_BOX (17), Name: Google Shape;176;p23
+  Text: Fig. 2 Colon Cancer in Large Intestine [3]
+  Shape: AUTO_SHAPE (1), Name: Google Shape;177;p23
+  Text: 
+
+
+
+
+Introduction
+
+Literature Review
+
+Research Gaps
+
+Problem Statement
+
+Objectives
+
+Methodology
+
+Conclusion
+
+References
+  Shape: PICTURE (13), Name: Google Shape;178;p23
+
+=== Slide 5 (Layout: OBJECT) ===
+  Shape: AUTO_SHAPE (1), Name: Google Shape;183;p24
+  Shape: LINE (9), Name: Google Shape;184;p24
+  Shape: PLACEHOLDER (14), Name: Google Shape;185;p24
+  Text: Literature Review[Cont.]
+  Shape: PLACEHOLDER (14), Name: Google Shape;186;p24
+  Text: ‹#›
+  Shape: TEXT_BOX (17), Name: Google Shape;187;p24
+  Text: Department of Computer Science and Engineering
+  Shape: AUTO_SHAPE (1), Name: Google Shape;188;p24
+  Text: 
+
+
+
+
+Introduction
+
+Literature Review
+
+Research Gaps
+
+Problem Statement
+
+Objectives
+
+Methodology
+
+Conclusion
+
+References
+  Shape: PICTURE (13), Name: Google Shape;189;p24
+  Shape: TABLE (19), Name: Google Shape;190;p24
+  TABLE: 3 rows x 6 cols
+    Row 0: ['Authors', 'Title', 'Journals', 'Objectives', 'Technology Used ', 'Limitations']
+    Row 1: ['Razvan-Gabriel Dumitru, et al.(2023) [4]', 'Using DUCK-Net for polyp image segmentation.', 'Scientific Reports (nature.com/scientific reports.', 'DUCK-Net: A novel supervised CNN for accurate polyp segmentation with limited medical images', 'DUCK-Net: Novel CNN with encoder–decoder, residual downsampling, custom conv block & data augmentation.', 'Struggles with color-blended polyps, indistinct borders, and lags behind SOTA models with pre-training.\n']
+    Row 2: ['Maha Sharkas, et al(2024)[5]', 'Color-CADx: A Deep Learning Approach for Colorectal Cancer Classification through Triple CNNs and DCT.', 'Scientific Reports (Nature), 2024', 'Develop a multi-CNN-based CAD system (Color-CADx) using DCT and ANOVA for accurate and efficient colorectal cancer classification.', 'Uses triple CNNs with DCT, Zigzag, ANOVA, SVM, and Transfer Learning for CRC classification.', 'Lacks hyperparameter tuning, noise handling, explainability, and exploration of newer deep models.']
+
+=== Slide 6 (Layout: OBJECT) ===
+  Shape: AUTO_SHAPE (1), Name: Google Shape;195;p25
+  Shape: LINE (9), Name: Google Shape;196;p25
+  Shape: PLACEHOLDER (14), Name: Google Shape;197;p25
+  Text: Literature Review
+  Shape: PLACEHOLDER (14), Name: Google Shape;198;p25
+  Text: ‹#›
+  Shape: TEXT_BOX (17), Name: Google Shape;199;p25
+  Text: Department of Computer Science and Engineering
+  Shape: AUTO_SHAPE (1), Name: Google Shape;200;p25
+  Text: 
+
+
+
+
+Introduction
+
+Literature Review
+
+Research Gaps
+
+Problem Statement
+
+Objectives
+
+Methodology
+
+Conclusion
+
+References
+  Shape: PICTURE (13), Name: Google Shape;201;p25
+  Shape: TABLE (19), Name: Google Shape;202;p25
+  TABLE: 3 rows x 6 cols
+    Row 0: ['Authors', 'Title', 'Journals', 'Objectives', 'Technology Used ', 'Limitations']
+    Row 1: ['Philip D. Dunne, et al. [6]', 'Molecular Pathological Classification of Colorectal Cancer.\n', 'Virchows Archiv, 2024\n', 'Update molecular classification of CRC using genomic, transcriptomic, and single-cell data for refined subtyping and risk stratification.', 'Bulk & single-cell RNA sequencing, molecular subtyping (CMS, CRIS, iCMS, PDS), digital pathology, immunohistochemistry.', 'Limited clinical translation, time lag in diagnostics, heterogeneity challenges, and lack of standardised sampling protocols.']
+    Row 2: ['Rahul Deb Mohalder & Kamrul Hasan Talukder [7]', 'Deep Learning Based Colorectal Cancer (CRC) Tumors Prediction', 'ICCCNT 2025 – 12th Int. Conf. on Computing, Communication & Networking Technologies.', 'To classify tumors from histopathological images and predict CRC from affected tumor images.', 'Ensemble classifiers (XGBoost, RF, KNN, DT) with DNNs & CNNs for feature learning.', 'The model can only classify colon cancer image data and noise-free data perfectly.']
+  Shape: TABLE (19), Name: Google Shape;203;p25
+  TABLE: 1 rows x 1 cols
+    Row 0: ['']
+
+=== Slide 7 (Layout: OBJECT) ===
+  Shape: AUTO_SHAPE (1), Name: Google Shape;208;p26
+  Shape: LINE (9), Name: Google Shape;209;p26
+  Shape: PLACEHOLDER (14), Name: Google Shape;210;p26
+  Text: Literature Review[Cont.]
+  Shape: PLACEHOLDER (14), Name: Google Shape;211;p26
+  Text: ‹#›
+  Shape: TEXT_BOX (17), Name: Google Shape;212;p26
+  Text: Department of Computer Science and Engineering
+  Shape: AUTO_SHAPE (1), Name: Google Shape;213;p26
+  Text: 
+
+
+
+
+Introduction
+
+Literature Review
+
+Research Gaps
+
+Problem Statement
+
+Objectives
+
+Methodology
+
+Conclusion
+
+References
+  Shape: PICTURE (13), Name: Google Shape;214;p26
+  Shape: TABLE (19), Name: Google Shape;215;p26
+  TABLE: 3 rows x 6 cols
+    Row 0: ['Authors', 'Title', 'Journals', 'Objectives', 'Technology Used ', 'Limitations']
+    Row 1: ['Devvi Sarwinda, et al.(2020)\n[8]', 'Analysis of Deep Feature Extraction for Colorectal Cancer Detection', 'ICICOS 2025 – 4th Int. Conf. on Informatics & Computational Sciences', 'To classify benign and adenocarcinoma tissues using deep feature extraction from ResNet-50 and DenseNet-121.', 'ResNet-50 & DenseNet-121 for features; SVM, RF, KNN, XGBoost for classification.\n', '85:15 split shows lower accuracy due to smaller, sensitive test set.']
+    Row 2: ['Lin Xu et al\n[9]', 'Colorectal Cancer Detection Based on Deep Learning.', 'Journal of Pathology Informatics.', 'Automate colorectal cancer detection to save pathologists time and reduce diagnostic subjectivity.\n', 'Deep learning with a pre-trained Inception V3 architecture.', "The model's accuracy on cancer slides is lower than on normal slides. The model can be affected by noise from pathologist annotations and ambiguity at tumor edges."]
+
+=== Slide 8 (Layout: OBJECT) ===
+  Shape: AUTO_SHAPE (1), Name: Google Shape;220;p27
+  Shape: LINE (9), Name: Google Shape;221;p27
+  Shape: PLACEHOLDER (14), Name: Google Shape;222;p27
+  Text: Research Gaps
+  Shape: PLACEHOLDER (14), Name: Google Shape;223;p27
+  Text: ‹#›
+  Shape: TEXT_BOX (17), Name: Google Shape;224;p27
+  Text: Department of Computer Science and Engineering
+  Shape: AUTO_SHAPE (1), Name: Google Shape;225;p27
+  Text: 
+
+
+
+
+Introduction
+
+Literature Review
+
+Research Gaps
+
+Problem Statement
+
+Objectives
+
+Methodology
+
+Conclusion
+
+References
+  Shape: PICTURE (13), Name: Google Shape;226;p27
+  Shape: PLACEHOLDER (14), Name: Google Shape;227;p27
+  Text: 
+DUCK-Net is designed to work with limited data, the fundamental problem of data scarcity and the high cost creating large, labeled datasets remains[4].
+The model's performance is inconsistent, excell
+
+=== Slide 9 (Layout: OBJECT) ===
+  Shape: AUTO_SHAPE (1), Name: Google Shape;232;p28
+  Shape: LINE (9), Name: Google Shape;233;p28
+  Shape: PLACEHOLDER (14), Name: Google Shape;234;p28
+  Text: Problem Statement
+  Shape: PLACEHOLDER (14), Name: Google Shape;235;p28
+  Text: ‹#›
+  Shape: TEXT_BOX (17), Name: Google Shape;236;p28
+  Text: Department of Computer Science and Engineering
+  Shape: AUTO_SHAPE (1), Name: Google Shape;237;p28
+  Text: 
+
+
+
+
+Introduction
+
+Literature Review
+
+Research Gaps
+
+Problem Statement
+
+Objectives
+
+Methodology
+
+Conclusion
+
+References
+  Shape: PICTURE (13), Name: Google Shape;238;p28
+  Shape: PLACEHOLDER (14), Name: Google Shape;239;p28
+  Text: Developing a model for colorectal cancer detection and segmentation is challenging due to the need for large, labeled datasets. Existing models struggle with diverse polyp characteristics and lose fin
+
+=== Slide 10 (Layout: OBJECT) ===
+  Shape: AUTO_SHAPE (1), Name: Google Shape;244;p29
+  Shape: LINE (9), Name: Google Shape;245;p29
+  Shape: PLACEHOLDER (14), Name: Google Shape;246;p29
+  Text: Research Objectives
+  Shape: PLACEHOLDER (14), Name: Google Shape;247;p29
+  Text: ‹#›
+  Shape: TEXT_BOX (17), Name: Google Shape;248;p29
+  Text: Department of Computer Science and Engineering
+  Shape: AUTO_SHAPE (1), Name: Google Shape;249;p29
+  Text: 
+
+
+
+
+Introduction
+
+Literature Review
+
+Research Gaps
+
+Problem Statement
+
+Objectives
+
+Methodology
+
+Conclusion
+
+References
+  Shape: PICTURE (13), Name: Google Shape;250;p29
+  Shape: PLACEHOLDER (14), Name: Google Shape;251;p29
+  Text: To design an enhanced encoder–decoder architecture incorporating residual downsampling and multi-scale feature extraction for robust polyp segmentation.
+To develop a selective feature fusion mechanism
+
+=== Slide 11 (Layout: Generated (g3dd512bf710_50_0)) ===
+  Shape: AUTO_SHAPE (1), Name: Google Shape;255;p30
+  Shape: LINE (9), Name: Google Shape;256;p30
+  Shape: TEXT_BOX (17), Name: Google Shape;257;p30
+  Text: Proposed Methodology
+  Shape: TEXT_BOX (17), Name: Google Shape;258;p30
+  Text: Department of Computer Science and Engineering
+  Shape: GROUP (6), Name: Google Shape;259;p30
+  Shape: TEXT_BOX (17), Name: Google Shape;282;p30
+  Text: Fig. 3: Workflow of the proposed method
+  Shape: AUTO_SHAPE (1), Name: Google Shape;283;p30
+  Text: 
+
+
+
+
+Introduction
+
+Literature Review
+
+Research Gaps
+
+Problem Statement
+
+Objectives
+
+Methodology
+
+Conclusion
+
+References
+  Shape: PICTURE (13), Name: Google Shape;284;p30
+
+=== Slide 12 (Layout: OBJECT) ===
+  Shape: AUTO_SHAPE (1), Name: Google Shape;289;p31
+  Shape: LINE (9), Name: Google Shape;290;p31
+  Shape: PLACEHOLDER (14), Name: Google Shape;291;p31
+  Text: Methodology | Achitecture
+  Shape: PLACEHOLDER (14), Name: Google Shape;292;p31
+  Text: ‹#›
+  Shape: TEXT_BOX (17), Name: Google Shape;293;p31
+  Text: Department of Computer Science and Engineering
+  Shape: AUTO_SHAPE (1), Name: Google Shape;294;p31
+  Text: 
+
+
+
+
+Introduction
+
+Literature Review
+
+Research Gaps
+
+Problem Statement
+
+Objectives
+
+Methodology
+
+Conclusion
+
+References
+  Shape: PICTURE (13), Name: Google Shape;295;p31
+  Shape: TEXT_BOX (17), Name: Google Shape;296;p31
+  Text: SFF-DUCK Architecture Overview
+Framework: 5-level, U-Net style encoder-decoder.
+Encoder: DUCK blocks capture local/global features; downsamples via stride-2 convolutions.
+Decoder: Nearest-neighbor ups
+
+=== Slide 13 (Layout: OBJECT) ===
+  Shape: AUTO_SHAPE (1), Name: Google Shape;301;p32
+  Shape: LINE (9), Name: Google Shape;302;p32
+  Shape: PLACEHOLDER (14), Name: Google Shape;303;p32
+  Text: Methodology | Achitecture
+  Shape: PLACEHOLDER (14), Name: Google Shape;304;p32
+  Text: ‹#›
+  Shape: TEXT_BOX (17), Name: Google Shape;305;p32
+  Text: Department of Computer Science and Engineering
+  Shape: AUTO_SHAPE (1), Name: Google Shape;306;p32
+  Text: 
+
+
+
+
+Introduction
+
+Literature Review
+
+Research Gaps
+
+Problem Statement
+
+Objectives
+
+Methodology
+
+Conclusion
+
+References
+  Shape: PICTURE (13), Name: Google Shape;307;p32
+  Shape: PICTURE (13), Name: Google Shape;308;p32
+  Shape: TEXT_BOX (17), Name: Google Shape;309;p32
+  Text: Fig. 4: Architecture of the proposed method
+
+=== Slide 14 (Layout: OBJECT) ===
+  Shape: AUTO_SHAPE (1), Name: Google Shape;314;p33
+  Shape: LINE (9), Name: Google Shape;315;p33
+  Shape: PLACEHOLDER (14), Name: Google Shape;316;p33
+  Text: Methodology | Selective Feature Fusion
+  Shape: PLACEHOLDER (14), Name: Google Shape;317;p33
+  Text: ‹#›
+  Shape: TEXT_BOX (17), Name: Google Shape;318;p33
+  Text: Department of Computer Science and Engineering
+  Shape: AUTO_SHAPE (1), Name: Google Shape;319;p33
+  Text: 
+
+
+
+
+Introduction
+
+Literature Review
+
+Research Gaps
+
+Problem Statement
+
+Objectives
+
+Methodology
+
+Conclusion
+
+References
+  Shape: PICTURE (13), Name: Google Shape;320;p33
+  Shape: TEXT_BOX (17), Name: Google Shape;321;p33
+  Shape: TEXT_BOX (17), Name: Google Shape;322;p33
+  Text: 
+Goal: Replaces standard concatenation in skip connections with dynamic attention filtering to block noisy background features.
+5-Step Workflow:
+Initial Fusion: Element-wise addition of encoder and de
+
+=== Slide 15 (Layout: Generated (g3dd512bf710_50_0)) ===
+  Shape: AUTO_SHAPE (1), Name: Google Shape;326;p34
+  Shape: AUTO_SHAPE (1), Name: Google Shape;327;p34
+  Shape: LINE (9), Name: Google Shape;328;p34
+  Shape: TEXT_BOX (17), Name: Google Shape;329;p34
+  Text: Methodology | Hybrid Loss Function
+  Shape: AUTO_SHAPE (1), Name: Google Shape;330;p34
+  Shape: TEXT_BOX (17), Name: Google Shape;331;p34
+  Text: Hybrid Loss Function: Ltotal = 0.30LDice + 0.20LBoundary + 0.50LFocal
+  Shape: GROUP (6), Name: Google Shape;332;p34
+  Shape: GROUP (6), Name: Google Shape;337;p34
+  Shape: GROUP (6), Name: Google Shape;342;p34
+  Shape: TEXT_BOX (17), Name: Google Shape;347;p34
+  Text: Department of Computer Science and Engineering
+  Shape: AUTO_SHAPE (1), Name: Google Shape;348;p34
+  Text: 
+
+
+
+
+Introduction
+
+Literature Review
+
+Research Gaps
+
+Problem Statement
+
+Objectives
+
+Methodology
+
+Conclusion
+
+References
+  Shape: PICTURE (13), Name: Google Shape;349;p34
+
+=== Slide 16 (Layout: OBJECT) ===
+  Shape: AUTO_SHAPE (1), Name: Google Shape;354;p35
+  Shape: LINE (9), Name: Google Shape;355;p35
+  Shape: PLACEHOLDER (14), Name: Google Shape;356;p35
+  Text: Results
+  Shape: PLACEHOLDER (14), Name: Google Shape;357;p35
+  Text: ‹#›
+  Shape: TEXT_BOX (17), Name: Google Shape;358;p35
+  Text: Department of Computer Science and Engineering
+  Shape: AUTO_SHAPE (1), Name: Google Shape;359;p35
+  Text: 
+
+
+
+
+Introduction
+
+Literature Review
+
+Research Gaps
+
+Problem Statement
+
+Objectives
+
+Methodology
+
+Conclusion
+
+References
+  Shape: PICTURE (13), Name: Google Shape;360;p35
+  Shape: GROUP (6), Name: Google Shape;361;p35
+  Shape: TEXT_BOX (17), Name: Google Shape;395;p35
+  Text: Table 1: Comparison of performance between base Duck-Net and proposed SFF-Duck on Kvasir-Seg test data
+
+=== Slide 17 (Layout: OBJECT) ===
+  Shape: AUTO_SHAPE (1), Name: Google Shape;400;p36
+  Shape: LINE (9), Name: Google Shape;401;p36
+  Shape: PLACEHOLDER (14), Name: Google Shape;402;p36
+  Text: Results
+  Shape: PLACEHOLDER (14), Name: Google Shape;403;p36
+  Text: ‹#›
+  Shape: TEXT_BOX (17), Name: Google Shape;404;p36
+  Text: Department of Computer Science and Engineering
+  Shape: AUTO_SHAPE (1), Name: Google Shape;405;p36
+  Text: 
+
+
+
+
+Introduction
+
+Literature Review
+
+Research Gaps
+
+Problem Statement
+
+Objectives
+
+Methodology
+
+Conclusion
+
+References
+  Shape: PICTURE (13), Name: Google Shape;406;p36
+  Shape: TABLE (19), Name: Google Shape;407;p36
+  TABLE: 4 rows x 4 cols
+    Row 0: ['Model', 'Params (M)', 'FLOPs (G)', 'Inference (ms)']
+    Row 1: ['DUCK-Net [4]', '1.23', '15.4', '32.5']
+    Row 2: ['Attention U-Net', '2.67', '28.9', '45.3']
+    Row 3: ['SFF-DUCK (Proposed)', '1.45', '18.2', '38.1']
+  Shape: TABLE (19), Name: Google Shape;408;p36
+  TABLE: 4 rows x 3 cols
+    Row 0: ['Metric', 'DUCK-Net [4]', 'SFF-DUCK']
+    Row 1: ['HD95 (mm)', '2.34', '1.98']
+    Row 2: ['Avg Surface Distance', '0.87', '0.72']
+    Row 3: ['Boundary IoU (%)', '87.3', '91.2']
+  Shape: TEXT_BOX (17), Name: Google Shape;409;p36
+  Text: Table 2:  Computational efficiency comparison
+  Shape: TEXT_BOX (17), Name: Google Shape;410;p36
+  Text: Table 3: Boundary-based performance comparison
+
+=== Slide 18 (Layout: Generated (g3dd512bf710_50_0)) ===
+  Shape: AUTO_SHAPE (1), Name: Google Shape;414;p37
+  Shape: AUTO_SHAPE (1), Name: Google Shape;415;p37
+  Shape: LINE (9), Name: Google Shape;416;p37
+  Shape: TEXT_BOX (17), Name: Google Shape;417;p37
+  Text:  Qualitative Results
+  Shape: TEXT_BOX (17), Name: Google Shape;418;p37
+  Text: Qualitative Comparison (Sample Cases)
+  Shape: AUTO_SHAPE (1), Name: Google Shape;419;p37
+  Shape: PICTURE (13), Name: Google Shape;420;p37
+  Shape: TEXT_BOX (17), Name: Google Shape;421;p37
+  Text: Case 1: Large Polyp
+  Shape: TEXT_BOX (17), Name: Google Shape;422;p37
+  Text: DUCK-Net: 88.2% Dice
+SFF-DUCK: 94.1% Dice
+  Shape: AUTO_SHAPE (1), Name: Google Shape;423;p37
+  Shape: PICTURE (13), Name: Google Shape;424;p37
+  Shape: TEXT_BOX (17), Name: Google Shape;425;p37
+  Text: Case 2: Small Polyp
+  Shape: TEXT_BOX (17), Name: Google Shape;426;p37
+  Text: DUCK-Net: 76.5% Dice
+SFF-DUCK: 87.3% Dice
+  Shape: AUTO_SHAPE (1), Name: Google Shape;427;p37
+  Shape: PICTURE (13), Name: Google Shape;428;p37
+  Shape: TEXT_BOX (17), Name: Google Shape;429;p37
+  Text: Case 3: Flat Polyp
+  Shape: TEXT_BOX (17), Name: Google Shape;430;p37
+  Text: DUCK-Net: 72.8% Dice
+SFF-DUCK: 85.6% Dice
+  Shape: AUTO_SHAPE (1), Name: Google Shape;431;p37
+  Shape: PICTURE (13), Name: Google Shape;432;p37
+  Shape: TEXT_BOX (17), Name: Google Shape;433;p37
+  Text: Case 4: Multi-Polyp
+  Shape: TEXT_BOX (17), Name: Google Shape;434;p37
+  Text: DUCK-Net: 81.4% Dice
+SFF-DUCK: 89.7% Dice
+  Shape: AUTO_SHAPE (1), Name: Google Shape;435;p37
+  Shape: TEXT_BOX (17), Name: Google Shape;436;p37
+  Text: Visual Improvements Summary
+  Shape: TEXT_BOX (17), Name: Google Shape;437;p37
+  Text: ✓ Sharper boundary delineation
+✓ Better small polyp detection
+  Shape: TEXT_BOX (17), Name: Google Shape;438;p37
+  Text: ✓ Reduced false positives in background
+✓ More cohesive segmentation masks
+  Shape: TEXT_BOX (17), Name: Google Shape;439;p37
+  Text: Department of Computer Science and Engineering
+  Shape: AUTO_SHAPE (1), Name: Google Shape;440;p37
+  Text: 
+
+
+
+
+Introduction
+
+Literature Review
+
+Research Gaps
+
+Problem Statement
+
+Objectives
+
+Methodology
+
+Conclusion
+
+References
+  Shape: PICTURE (13), Name: Google Shape;441;p37
+
+=== Slide 19 (Layout: OBJECT) ===
+  Shape: AUTO_SHAPE (1), Name: Google Shape;446;p38
+  Shape: PLACEHOLDER (14), Name: Google Shape;447;p38
+  Text: ‹#›
+  Shape: LINE (9), Name: Google Shape;448;p38
+  Shape: TEXT_BOX (17), Name: Google Shape;449;p38
+  Text: Department of Computer Science and Engineering
+  Shape: PLACEHOLDER (14), Name: Google Shape;450;p38
+  Text: Future Work
+  Shape: AUTO_SHAPE (1), Name: Google Shape;451;p38
+  Text: 
+
+
+
+
+Introduction
+
+Literature Review
+
+Research Gaps
+
+Problem Statement
+
+Objectives
+
+Methodology
+
+Conclusion
+
+References
+  Shape: PICTURE (13), Name: Google Shape;452;p38
+  Shape: TEXT_BOX (17), Name: Google Shape;453;p38
+  Text: Test on More Hospital Data: Make sure the model works with any medical camera or lighting setup by testing it on new, diverse datasets.
+Focus on Tiny Polyps: Push the model to reliably find very small
+
+=== Slide 20 (Layout: OBJECT) ===
+  Shape: AUTO_SHAPE (1), Name: Google Shape;458;p39
+  Shape: PLACEHOLDER (14), Name: Google Shape;459;p39
+  Text: ‹#›
+  Shape: LINE (9), Name: Google Shape;460;p39
+  Shape: TEXT_BOX (17), Name: Google Shape;461;p39
+  Text: Department of Computer Science and Engineering
+  Shape: PLACEHOLDER (14), Name: Google Shape;462;p39
+  Text: Conclusion
+  Shape: AUTO_SHAPE (1), Name: Google Shape;463;p39
+  Text: 
+
+
+
+
+Introduction
+
+Literature Review
+
+Research Gaps
+
+Problem Statement
+
+Objectives
+
+Methodology
+
+Conclusion
+
+References
+  Shape: PICTURE (13), Name: Google Shape;464;p39
+  Shape: TEXT_BOX (17), Name: Google Shape;465;p39
+  Text:  It will intelligently fuse the block's contextual features with fine details from a parallel pathway to achieve high precision.
+
+ This module will intelligently prioritize features from parallel path
+
+=== Slide 21 (Layout: OBJECT) ===
+  Shape: AUTO_SHAPE (1), Name: Google Shape;470;p40
+  Shape: LINE (9), Name: Google Shape;471;p40
+  Shape: PLACEHOLDER (14), Name: Google Shape;472;p40
+  Text: References
+  Shape: PLACEHOLDER (14), Name: Google Shape;473;p40
+  Text: ‹#›
+  Shape: TEXT_BOX (17), Name: Google Shape;474;p40
+  Text: Department of Computer Science and Engineering
+  Shape: AUTO_SHAPE (1), Name: Google Shape;475;p40
+  Text: 
+
+
+
+
+Introduction
+
+Literature Review
+
+Research Gaps
+
+Problem Statement
+
+Objectives
+
+Methodology
+
+Conclusion
+
+References
+  Shape: PICTURE (13), Name: Google Shape;476;p40
+  Shape: PLACEHOLDER (14), Name: Google Shape;477;p40
+  Text: [1] Sheila Lai, Dan Hamilton  (2024). “Colorectal Cancer Awareness Month: What to Know about the Rise of Colorectal Cancer in Younger Adults”  https://www.facs.org/media-center/press-releases/2024/col
+
+=== Slide 22 (Layout: OBJECT) ===
+  Shape: AUTO_SHAPE (1), Name: Google Shape;482;p41
+  Shape: LINE (9), Name: Google Shape;483;p41
+  Shape: PLACEHOLDER (14), Name: Google Shape;484;p41
+  Text: References
+  Shape: PLACEHOLDER (14), Name: Google Shape;485;p41
+  Text: ‹#›
+  Shape: TEXT_BOX (17), Name: Google Shape;486;p41
+  Text: Department of Computer Science and Engineering
+  Shape: AUTO_SHAPE (1), Name: Google Shape;487;p41
+  Text: 
+
+
+
+
+Introduction
+
+Literature Review
+
+Research Gaps
+
+Problem Statement
+
+Objectives
+
+Methodology
+
+Conclusion
+
+References
+  Shape: PICTURE (13), Name: Google Shape;488;p41
+  Shape: PLACEHOLDER (14), Name: Google Shape;489;p41
+  Text: 
+[6]  Dunne, P. D., & Arends, M. J. (2024). “Molecular pathological classification of colorectal cancer—an update.” Virchows Archiv, 484, 273–285.
+
+[7] Mohalder, R. D. & Talukder, K. H. (2021). "Deep 
+
+=== Slide 23 (Layout: SECTION_HEADER) ===
+  Shape: AUTO_SHAPE (1), Name: Google Shape;494;p42
+  Shape: PLACEHOLDER (14), Name: Google Shape;495;p42
+  Text: Thank You
+  Shape: TEXT_BOX (17), Name: Google Shape;496;p42
+  Text: Department of Computer Science and Engineering
+

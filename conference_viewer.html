@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Conference Filter</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { font-family: 'Segoe UI', sans-serif; margin: 0; padding: 20px; background: #f5f5f5; }
+        .container { max-width: 1200px; margin: 0 auto; }
+        
+        .header { background: linear-gradient(135deg, #0078d4, #005a9e); color: white; padding: 20px; border-radius: 8px; margin-bottom: 20px; }
+        .header h1 { margin: 0; font-size: 24px; }
+        
+        .panel { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin-bottom: 20px; }
+        .panel h2 { margin-top: 0; color: #0078d4; font-size: 18px; }
+        
+        .filters { display: flex; gap: 15px; flex-wrap: wrap; align-items: flex-end; }
+        .filter-group { flex: 1; min-width: 150px; }
+        .filter-group label { display: block; margin-bottom: 5px; font-weight: 600; color: #333; font-size: 13px; }
+        .filter-group input, .filter-group select, .filter-group textarea { width: 100%; padding: 8px 12px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px; }
+        .filter-group input:focus, .filter-group textarea:focus { outline: none; border-color: #0078d4; }
+        
+        textarea { height: 120px; font-family: monospace; font-size: 12px; }
+        
+        .btn { padding: 10px 24px; border: none; border-radius: 4px; cursor: pointer; font-size: 14px; font-weight: 600; }
+        .btn-primary { background: #0078d4; color: white; }
+        .btn-primary:hover { background: #005a9e; }
+        .btn-secondary { background: #6c757d; color: white; }
+        .btn-secondary:hover { background: #545b62; }
+        .btn-outline { background: white; border: 2px solid #0078d4; color: #0078d4; }
+        
+        .results-info { padding: 12px; background: #e9ecef; border-radius: 4px; text-align: center; margin-bottom: 15px; font-weight: 600; }
+        
+        table { width: 100%; border-collapse: collapse; background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+        th { background: #0078d4; color: white; padding: 12px; text-align: left; font-weight: 600; }
+        td { padding: 12px; border-bottom: 1px solid #eee; }
+        tr:hover { background: #f8f9fa; }
+        
+        .tab-buttons { display: flex; gap: 10px; margin-bottom: 15px; }
+        .tab-btn { padding: 8px 20px; border: none; background: #e9ecef; cursor: pointer; border-radius: 4px; font-weight: 600; }
+        .tab-btn.active { background: #0078d4; color: white; }
+        
+        .hidden { display: none; }
+        
+        @media (max-width: 768px) {
+            .filters { flex-direction: column; }
+            table { display: block; overflow-x: auto; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎯 Conference Filter Tool</h1>
+            <p>Filter by date, location, research area, and more</p>
+        </div>
+        
+        <div class="tab-buttons">
+            <button class="tab-btn active" onclick="showTab('filter')">Filter</button>
+            <button class="tab-btn" onclick="showTab('import')">Import Data</button>
+        </div>
+        
+        <div id="tab-import" class="panel hidden">
+            <h2>Import Conference Data</h2>
+            <p>Paste your conference data in JSON format below:</p>
+            <textarea id="data-input" placeholder='[{"conferenceName": "CVPR 2026", "shortName": "CVPR", "conferenceDate": "06/01/2026", "location": "Seattle, USA", "submissionDueDate": "11/15/2025", "researchArea": "Computer Vision"}]'></textarea>
+            <div style="margin-top: 15px;">
+                <button class="btn btn-primary" onclick="loadData()">Load Data</button>
+                <button class="btn btn-outline" onclick="loadSample()">Load Sample</button>
+            </div>
+            <p style="margin-top: 10px; color: #666; font-size: 13px;">
+                <strong>Tip:</strong> On CMT, you can copy conference data from the page or console.
+                Or manually add conferences in JSON format.
+            </p>
+        </div>
+        
+        <div id="tab-filter" class="panel">
+            <h2>Filters</h2>
+            <div class="filters">
+                <div class="filter-group">
+                    <label>Location</label>
+                    <input type="text" id="filter-location" placeholder="e.g., USA, London, Japan">
+                </div>
+                <div class="filter-group">
+                    <label>Research Area</label>
+                    <input type="text" id="filter-area" placeholder="e.g., ML, CV, NLP, AI">
+                </div>
+                <div class="filter-group">
+                    <label>Year</label>
+                    <select id="filter-year">
+                        <option value="">All Years</option>
+                        <option value="2026">2026</option>
+                        <option value="2027">2027</option>
+                        <option value="2028">2028</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Deadline Before</label>
+                    <input type="date" id="filter-deadline">
+                </div>
+                <div class="filter-group">
+                    <label>Sort By</label>
+                    <select id="filter-sort">
+                        <option value="name">Name</option>
+                        <option value="date">Conference Date</option>
+                        <option value="deadline">Deadline</option>
+                        <option value="location">Location</option>
+                    </select>
+                </div>
+            </div>
+            <div style="margin-top: 15px;">
+                <button class="btn btn-primary" onclick="applyFilters()">Apply Filters</button>
+                <button class="btn btn-secondary" onclick="resetFilters()">Reset</button>
+                <button class="btn btn-outline" onclick="exportFiltered()">Export JSON</button>
+            </div>
+        </div>
+        
+        <div class="results-info" id="results-count">
+            0 conferences found
+        </div>
+        
+        <table id="results-table">
+            <thead>
+                <tr>
+                    <th>Conference</th>
+                    <th>Short Name</th>
+                    <th>Date</th>
+                    <th>Location</th>
+                    <th>Deadline</th>
+                    <th>Area</th>
+                </tr>
+            </thead>
+            <tbody id="results-body">
+            </tbody>
+        </table>
+    </div>
+    
+    <script>
+        let conferences = [];
+        
+        function showTab(tab) {
+            document.getElementById('tab-filter').classList.add('hidden');
+            document.getElementById('tab-import').classList.add('hidden');
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            
+            document.getElementById('tab-' + tab).classList.remove('hidden');
+            event.target.classList.add('active');
+        }
+        
+        function loadData() {
+            const input = document.getElementById('data-input').value.trim();
+            try {
+                if (input.startsWith('[') || input.startsWith('{')) {
+                    conferences = JSON.parse(input);
+                    if (!Array.isArray(conferences)) conferences = [conferences];
+                } else {
+                    conferences = parseCSV(input);
+                }
+                applyFilters();
+                alert('Loaded ' + conferences.length + ' conferences!');
+            } catch (e) {
+                alert('Error loading data: ' + e.message);
+            }
+        }
+        
+        function parseCSV(text) {
+            const lines = text.trim().split('\n');
+            const result = [];
+            for (const line of lines) {
+                const parts = line.split(',');
+                if (parts.length >= 3) {
+                    result.push({
+                        conferenceName: parts[0].trim(),
+                        shortName: parts[1].trim(),
+                        conferenceDate: parts[2].trim(),
+                        location: parts[3]?.trim() || '',
+                        submissionDueDate: parts[4]?.trim() || '',
+                        researchArea: parts[5]?.trim() || ''
+                    });
+                }
+            }
+            return result;
+        }
+        
+        function loadSample() {
+            conferences = [
+                { conferenceName: "CVPR 2026", shortName: "CVPR", conferenceDate: "06/01/2026", location: "Seattle, USA", submissionDueDate: "11/15/2025", researchArea: "Computer Vision" },
+                { conferenceName: "ICML 2026", shortName: "ICML", conferenceDate: "07/13/2026", location: "Vienna, Austria", submissionDueDate: "02/01/2026", researchArea: "Machine Learning" },
+                { conferenceName: "NeurIPS 2026", shortName: "NeurIPS", conferenceDate: "12/08/2026", location: "Montreal, Canada", submissionDueDate: "05/15/2026", researchArea: "AI/ML" },
+                { conferenceName: "ICCV 2027", shortName: "ICCV", conferenceDate: "10/12/2027", location: "London, UK", submissionDueDate: "03/10/2027", researchArea: "Computer Vision" },
+                { conferenceName: "CVPR 2027", shortName: "CVPR", conferenceDate: "06/07/2027", location: "Los Angeles, USA", submissionDueDate: "11/15/2026", researchArea: "Computer Vision" },
+                { conferenceName: "ECCV 2026", shortName: "ECCV", conferenceDate: "05/10/2026", location: "Milan, Italy", submissionDueDate: "09/15/2025", researchArea: "Computer Vision" },
+                { conferenceName: "AAAI 2026", shortName: "AAAI", conferenceDate: "02/17/2026", location: "Washington DC, USA", submissionDueDate: "09/01/2025", researchArea: "AI" },
+                { conferenceName: "IJCAI 2026", shortName: "IJCAI", conferenceDate: "08/19/2026", location: "Montreal, Canada", submissionDueDate: "01/15/2026", researchArea: "AI" },
+                { conferenceName: "ACL 2026", shortName: "ACL", conferenceDate: "07/06/2026", location: "Toronto, Canada", submissionDueDate: "12/15/2025", researchArea: "NLP" },
+                { conferenceName: "EMNLP 2026", shortName: "EMNLP", conferenceDate: "11/09/2026", location: "Singapore", submissionDueDate: "05/15/2026", researchArea: "NLP" }
+            ];
+            applyFilters();
+        }
+        
+        function parseDate(str) {
+            if (!str) return null;
+            const match = str.match(/(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})/);
+            if (match) {
+                let year = parseInt(match[3]);
+                if (year < 100) year += 2000;
+                return new Date(year, parseInt(match[1]) - 1, parseInt(match[2]));
+            }
+            return null;
+        }
+        
+        function applyFilters() {
+            const locFilter = document.getElementById('filter-location').value.toLowerCase();
+            const areaFilter = document.getElementById('filter-area').value.toLowerCase();
+            const yearFilter = document.getElementById('filter-year').value;
+            const deadlineFilter = document.getElementById('filter-deadline').value;
+            const sortFilter = document.getElementById('filter-sort').value;
+            
+            let filtered = conferences.filter(conf => {
+                const text = JSON.stringify(conf).toLowerCase();
+                
+                if (locFilter && !conf.location?.toLowerCase().includes(locFilter) && 
+                    !conf.location?.toLowerCase().includes(locFilter)) return false;
+                if (areaFilter && !conf.researchArea?.toLowerCase().includes(areaFilter)) return false;
+                if (yearFilter && !conf.conferenceDate?.includes(yearFilter) && 
+                    !conf.conferenceDate?.includes(yearFilter)) return false;
+                
+                if (deadlineFilter) {
+                    const dl = parseDate(conf.submissionDueDate);
+                    if (dl && dl > new Date(deadlineFilter)) return false;
+                }
+                
+                return true;
+            });
+            
+            // Sort
+            filtered.sort((a, b) => {
+                if (sortFilter === 'name') return (a.conferenceName || '').localeCompare(b.conferenceName || '');
+                if (sortFilter === 'date') {
+                    const da = parseDate(a.conferenceDate);
+                    const db = parseDate(b.conferenceDate);
+                    return (da || new Date(0)) - (db || new Date(0));
+                }
+                if (sortFilter === 'deadline') {
+                    const da = parseDate(a.submissionDueDate);
+                    const db = parseDate(b.submissionDueDate);
+                    return (da || new Date(0)) - (db || new Date(0));
+                }
+                if (sortFilter === 'location') return (a.location || '').localeCompare(b.location || '');
+                return 0;
+            });
+            
+            // Render
+            const tbody = document.getElementById('results-body');
+            tbody.innerHTML = filtered.map(c => `
+                <tr>
+                    <td><strong>${c.conferenceName || '-'}</strong></td>
+                    <td>${c.shortName || '-'}</td>
+                    <td>${c.conferenceDate || '-'}</td>
+                    <td>${c.location || '-'}</td>
+                    <td><strong>${c.submissionDueDate || '-'}</strong></td>
+                    <td>${c.researchArea || '-'}</td>
+                </tr>
+            `).join('');
+            
+            document.getElementById('results-count').textContent = 
+                `${filtered.length} conferences found (${conferences.length} total)`;
+        }
+        
+        function resetFilters() {
+            document.getElementById('filter-location').value = '';
+            document.getElementById('filter-area').value = '';
+            document.getElementById('filter-year').value = '';
+            document.getElementById('filter-deadline').value = '';
+            document.getElementById('filter-sort').value = 'name';
+            applyFilters();
+        }
+        
+        function exportFiltered() {
+            const filtered = JSON.stringify(conferences, null, 2);
+            const blob = new Blob([filtered], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'filtered_conferences.json';
+            a.click();
+        }
+        
+        // Load sample on start
+        loadSample();
+    </script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {2.1}{\ignorespaces Comparison of Recent Methods}}{6}{table.caption.5}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {6.1}{\ignorespaces MobileNetV3-Small Encoder Stage Summary}}{14}{table.caption.7}%
+\contentsline {table}{\numberline {6.2}{\ignorespaces Data Augmentation Pipeline}}{16}{table.caption.8}%
+\contentsline {table}{\numberline {6.3}{\ignorespaces MobileNetV3-CBAM-UNet Training Configuration}}{17}{table.caption.9}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {7.1}{\ignorespaces Ablation Study on TuSimple Test Set (2,782 images). F+D = Combined Focal + Dice Loss.}}{20}{table.caption.10}%
+\contentsline {table}{\numberline {7.2}{\ignorespaces Comparison with State-of-the-Art Methods on TuSimple. \textsuperscript {\dag } denotes per-point accuracy.}}{22}{table.caption.13}%
+\contentsline {table}{\numberline {7.3}{\ignorespaces Hardware Efficiency of MobileNetV3-CBAM-UNet on RTX 3050 6 GB}}{22}{table.caption.14}%
+\addvspace {10\p@ }
